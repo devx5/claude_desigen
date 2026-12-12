@@ -30,7 +30,7 @@ import Register from './components/auth/regester.jsx';
 import ProductDetails from './components/details/ProductDetails.jsx';
 import RatePage from './components/rate/hub/RatePage.jsx';
 import CustomCursor from './components/CustomCursor.jsx';
-
+import CosmeticsGuidePage from './components/CosmeticsGuidePage.jsx';
 function App() {
   return (
     <Router>
@@ -57,6 +57,7 @@ function App() {
               </div>
             }
           />
+          <Route path="/cosmetics_guide" element={<CosmeticsGuidePage />} />
           <Route path="/cart" element={<Cart />} />
           <Route path="/all-products" element={<AllProudcts />} />
           <Route

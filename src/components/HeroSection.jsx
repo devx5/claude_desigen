@@ -1,11 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
-import heroCutout from '../assets/img/best_seler_img/green.jpeg';
+import heroCutout from '../assets/img/New_folder/herocutout.png';
 
 export default function HeroSection() {
   const sectionRef = useRef(null);
+  const imageRef = useRef(null);
   const [isVisible, setIsVisible] = useState(false);
   const [pulseActive, setPulseActive] = useState(false);
   const [isVideoOpen, setIsVideoOpen] = useState(false);
+  const [imageTilt, setImageTilt] = useState({ x: 0, y: 0, moveX: 0, moveY: 0 });
+  const [isImageHovered, setIsImageHovered] = useState(false);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -28,6 +31,24 @@ export default function HeroSection() {
     if (e.animationName === 'heroSlowFadeUp') {
       setPulseActive(true);
     }
+  };
+
+  const handleImageMouseMove = (e) => {
+    if (!imageRef.current) return;
+    const rect = imageRef.current.getBoundingClientRect();
+    const rx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ry = (e.clientY - rect.top) / rect.height - 0.5;
+    setImageTilt({
+      x: -(ry * 14),
+      y: rx * 14,
+      moveX: rx * 10,
+      moveY: ry * 10,
+    });
+  };
+
+  const handleImageMouseLeave = () => {
+    setImageTilt({ x: 0, y: 0, moveX: 0, moveY: 0 });
+    setIsImageHovered(false);
   };
 
   return (
@@ -136,8 +157,8 @@ export default function HeroSection() {
             نحن علامة متخصصة في منتجات العناية بالبشرة ومستحضرات التجميل المختارة بعناية، نجمع بين الجودة العالية والتركيبات اللطيفة لنمنحك تجربة يومية تعبر عن هويتك بثقة.
           </p>
 
-          {/* زر تشغيل الفيديو مع أنيميشن النبض الدائري */}
-          <div className="pt-2 flex items-center justify-center gap-4">
+          {/* زر تشغيل الفيديو والكلمة أسفل البراجراف بمسافة أوضح */}
+          <div className="pt-8 sm:pt-10 mt-2 flex items-center justify-center gap-4">
             <button
               type="button"
               onClick={() => setIsVideoOpen(true)}
@@ -155,16 +176,38 @@ export default function HeroSection() {
           </div>
         </div>
 
-        {/* جانب الصورة المفرغة في النص في التخطيط العمودي وفي نفس مكانه في الديسكتوب */}
+        {/* جانب الصورة المفرغة: النبض يقف عند الهوفر ويعود فور خروج الماوس */}
         <div className="mx-auto lg:mx-0 mr-0 lg:mr-18 lg:col-span-6 w-full min-h-[360px] sm:min-h-[480px] lg:min-h-[78vh] flex items-center justify-center lg:justify-end order-1 lg:order-2">
-          <img
-            src={heroCutout}
-            alt="منتجات العناية بالبشرة والتجميل"
-            onAnimationEnd={handleAnimationEnd}
-            className={`mx-auto lg:mx-0 w-[96%] sm:w-[90%] md:w-[86%] lg:w-full max-w-[960px] max-h-[470px] sm:max-h-[590px] lg:max-h-[83vh] h-auto object-contain select-none lg:-translate-x-8 xl:-translate-x-14 ${
-              isVisible ? 'hero-fade-up-slow' : 'opacity-0 translate-y-28 scale-95'
-            } ${pulseActive ? 'hero-pulse-scale' : ''}`}
-          />
+          <div
+            onMouseEnter={() => setIsImageHovered(true)}
+            onMouseMove={handleImageMouseMove}
+            onMouseLeave={handleImageMouseLeave}
+            className="mx-auto lg:mx-0 w-[96%] sm:w-[90%] md:w-[86%] lg:w-full max-w-[960px] max-h-[470px] sm:max-h-[590px] lg:max-h-[83vh] flex items-center justify-center lg:justify-end lg:-translate-x-8 xl:-translate-x-14 transition-transform duration-200 ease-out"
+            style={{
+              transform: isImageHovered
+                ? `perspective(950px) translate3d(${imageTilt.moveX}px, ${imageTilt.moveY}px, 0) rotateX(${imageTilt.x}deg) rotateY(${imageTilt.y}deg) scale(1.03)`
+                : 'perspective(950px) translate3d(0px, 0px, 0) rotateX(0deg) rotateY(0deg) scale(1)',
+            }}
+          >
+            <div
+              className={`w-full flex items-center justify-center lg:justify-end ${
+                pulseActive ? 'hero-pulse-scale' : ''
+              }`}
+              style={{
+                animationPlayState: isImageHovered ? 'paused' : 'running',
+              }}
+            >
+              <img
+                ref={imageRef}
+                src={heroCutout}
+                alt="منتجات العناية بالبشرة والتجميل"
+                onAnimationEnd={handleAnimationEnd}
+                className={`w-full h-auto max-h-[470px] sm:max-h-[590px] lg:max-h-[83vh] object-contain select-none ${
+                  isVisible ? 'hero-fade-up-slow' : 'opacity-0 translate-y-28 scale-95'
+                }`}
+              />
+            </div>
+          </div>
         </div>
       </div>
 
@@ -172,7 +215,7 @@ export default function HeroSection() {
       {isVideoOpen && (
         <div
           onClick={() => setIsVideoOpen(false)}
-          className="fixed inset-0 z-[1050] bg-black/75 backdrop-blur-xs flex items-center justify-center p-4"
+          className="fixed inset-0 z-[1050] bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 "
         >
           <div
             onClick={(e) => e.stopPropagation()}

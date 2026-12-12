@@ -65,19 +65,19 @@ const ProductsSection = () => {
 
   if (loading) {
     return (
-      <div className="px-4 py-8 bg-gradient-to-b from-[#CFECF3] to-[#659287]" dir="rtl">
-        <h2 className="text-2xl py-8 text-center font-bold text-gray-800 mb-8">
+      <div className="px-2 sm:px-4 py-8 bg-gradient-to-b from-[#CFECF3] to-[#659287]" dir="rtl">
+        <h2 className="text-2xl py-6 sm:py-8 text-center font-bold text-gray-800 mb-6 sm:mb-8">
           منتجات التجميل والعناية
         </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 max-w-7xl mx-auto">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6 max-w-7xl mx-auto">
           {[...Array(6)].map((_, index) => (
             <div
               key={index}
-              className="bg-white/40 rounded-2xl shadow-sm border border-gray-200 overflow-hidden flex flex-col justify-between p-4"
+              className="bg-white/40 rounded-2xl shadow-sm border border-gray-200 overflow-hidden flex flex-col justify-between p-4 sm:p-5"
             >
               <div>
                 <div className="mb-4">
-                  <Skeleton height={192} borderRadius={12} />
+                  <Skeleton height={220} borderRadius={12} />
                 </div>
                 <div className="mb-3">
                   <Skeleton height={20} width="80%" style={{ marginBottom: '8px' }} />
@@ -105,13 +105,13 @@ const ProductsSection = () => {
   }
 
   return (
-    <section className="py-1 px-4 md:px-8 mx-auto bg-gradient-to-b from-[#CFECF3] to-[#659287]">
-      <div className="bg-white/30 p-10 rounded-2xl shadow-md max-w-7xl mx-auto">
-        <h2 className="text-2xl py-8 text-center font-bold text-gray-800 mb-8">
+    <section className="py-2 sm:py-4 px-2 sm:px-4 md:px-8 mx-auto bg-gradient-to-b from-[#CFECF3] to-[#659287]">
+      <div className="bg-white/30 p-3 sm:p-6 md:p-10 rounded-2xl shadow-md max-w-7xl mx-auto">
+        <h2 className="text-2xl py-6 sm:py-8 text-center font-bold text-gray-800 mb-6 sm:mb-8">
           منتجات التجميل والعناية
         </h2>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 max-h-[900px] lg:max-h-[920px] overflow-hidden transition-all duration-500">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 max-h-[1408px] sm:max-h-[1350px] sm:max-h-[1570px] lg:max-h-[1020px] pb-6 overflow-hidden transition-all duration-500">
           {safeProducts.map((product, index) => {
             if (!product || typeof product !== 'object') return null;
 
@@ -136,7 +136,7 @@ const ProductsSection = () => {
                 <Link
                   to={`/product/${safeIdParam}`}
                   title="details"
-                  className="overflow-hidden relative bg-gray-50 h-52"
+                  className="overflow-hidden relative bg-gray-50 h-56 sm:h-52"
                 >
                   {safeThumbnail && (
                     <img
@@ -147,20 +147,20 @@ const ProductsSection = () => {
                   )}
                 </Link>
 
-                <div className="p-4 flex-1 flex flex-col justify-between">
+                <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between">
                   <Link to={`/product/${safeIdParam}`} title="details" className="flex-1">
-                    <h3 className="font-bold text-gray-800 text-lg mb-1">{safeTitle}</h3>
+                    <h3 className="font-bold text-gray-800 text-lg sm:text-xl mb-1.5">{safeTitle}</h3>
                     <p className="text-gray-500 text-sm line-clamp-2 mb-4">{safeDescription}</p>
                   </Link>
 
                   <div className="flex items-center justify-between mt-2">
-                    <span className="font-bold text-emerald-700 text-lg">
+                    <span className="font-bold text-emerald-700 text-lg sm:text-xl">
                       {safePrice.toFixed(2)} $
                     </span>
                   </div>
                 </div>
 
-                <div className="px-4 pb-2 flex items-center justify-center gap-1 dir-ltr">
+                <div className="px-4 sm:px-5 pb-3 flex items-center justify-center gap-1.5 dir-ltr">
                   {[1, 2, 3, 4, 5].map((star) => (
                     <button
                       key={star}
@@ -173,17 +173,17 @@ const ProductsSection = () => {
                           star <= currentRating
                             ? 'fa-solid text-amber-400'
                             : 'fa-regular text-gray-300'
-                        } text-lg`}
+                        } text-lg sm:text-xl`}
                       />
                     </button>
                   ))}
                 </div>
 
-                <div className="p-4 pt-0">
+                <div className="p-4 sm:p-5 pt-0">
                   <button
                     type="button"
                     onClick={() => handleAddToCart(product)}
-                    className={`w-full text-white py-2.5 rounded-xl font-medium transition-colors flex items-center justify-center cursor-pointer gap-2 ${
+                    className={`w-full text-white py-3 rounded-xl font-medium transition-colors flex items-center justify-center cursor-pointer gap-2 ${
                       isAdded
                         ? 'bg-green-600 hover:bg-green-700 active:bg-green-700'
                         : 'bg-pink-600 hover:bg-pink-700 active:bg-pink-700'
@@ -210,7 +210,7 @@ const ProductsSection = () => {
           })}
         </div>
 
-        <div className="mt-18 md:py-4 lg:py-10 text-center">
+        <div className="mt-20 sm:mt-24 md:py-4 lg:py-8 text-center">
           <Link
             to="/all-products"
             className="inline-block bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-800 text-white font-semibold px-8 py-3 rounded-xl transition-all duration-300 shadow-md"

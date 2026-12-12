@@ -1,5 +1,5 @@
 import React from 'react';
-
+import { Link } from 'react-router-dom';
 export default function SkinQuizBanner() {
   return (
     <section className="py-10 bg-gradient-to-b from-[#CFECF3] to-[#659287] ">
@@ -27,10 +27,10 @@ export default function SkinQuizBanner() {
             </p>
 
             {/* زر البدء */}
-            <button className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-pink-600 text-white font-bold rounded-2xl shadow-lg hover:bg-pink-50 hover:scale-105 transition-all duration-300 active:scale-95 text-sm sm:text-base cursor-pointer hover:text-black">
+            <Link to="/cosmetics_guide" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-pink-600 text-white font-bold rounded-2xl shadow-lg hover:bg-pink-50 hover:scale-105 transition-all duration-300 active:scale-95 text-sm sm:text-base cursor-pointer hover:text-black">
               <span>&#8592;</span>
               <span>ابدأي اختبار البشرة الآن</span>
-            </button>
+            </Link>
           </div>
         </div>
       </div>

@@ -22,68 +22,71 @@ function getSafeImageUrl(rawUrl, fallback = '') {
   }
 }
 
+const products = [
+  {
+    id: 1,
+    category: 'العناية بالبشرة',
+    title: 'سيروم الهيالورونيك اسيد المرطب',
+    image: lcar,
+    alt: 'Lcar',
+    ratingCount: '(48)',
+    price: '250 ج.م',
+    oldPrice: '320 ج.م',
+    badge: 'الأكثر مبيعاً',
+  },
+  {
+    id: 2,
+    category: 'المكياج',
+    title: 'أحمر شفاه مات طويل الثبات',
+    image: creem,
+    alt: 'Creem',
+    ratingCount: '(64)',
+    price: '180 ج.م',
+    oldPrice: null,
+    badge: 'الأكثر مبيعاً',
+  },
+  {
+    id: 3,
+    category: 'العناية بالشعر',
+    title: 'ماسك الشعر المغذي بزيت الأرجان',
+    image: frute,
+    alt: 'Frute',
+    ratingCount: '(35)',
+    price: '310 ج.م',
+    oldPrice: '390 ج.م',
+    badge: 'الأكثر مبيعاً',
+  },
+  {
+    id: 4,
+    category: 'العناية بالجسم',
+    title: 'مقشر الجسم الطبيعي بالقهوة',
+    image: shia,
+    alt: 'Shia',
+    ratingCount: '(52)',
+    price: '220 ج.م',
+    oldPrice: null,
+    badge: 'الأكثر مبيعاً',
+  },
+  {
+    id: 5,
+    category: 'العناية بالبشرة',
+    title: 'غسول وجه إضافي للتجربة',
+    image: lcar,
+    alt: 'Lcar',
+    ratingCount: '(12)',
+    price: '200 ج.م',
+    oldPrice: null,
+    badge: 'الأكثر مبيعاً',
+  },
+];
+
 function PestSeler() {
   const scrollRef = useRef(null);
   const [canScrollRight, setCanScrollRight] = useState(false);
   const [canScrollLeft, setCanScrollLeft] = useState(true);
-
-  const products = [
-    {
-      id: 1,
-      category: 'العناية بالبشرة',
-      title: 'سيروم الهيالورونيك اسيد المرطب',
-      image: lcar,
-      alt: 'Lcar',
-      ratingCount: '(48)',
-      price: '250 ج.م',
-      oldPrice: '320 ج.م',
-      badge: 'الأكثر مبيعاً',
-    },
-    {
-      id: 2,
-      category: 'المكياج',
-      title: 'أحمر شفاه مات طويل الثبات',
-      image: creem,
-      alt: 'Creem',
-      ratingCount: '(64)',
-      price: '180 ج.م',
-      oldPrice: null,
-      badge: 'الأكثر مبيعاً',
-    },
-    {
-      id: 3,
-      category: 'العناية بالشعر',
-      title: 'ماسك الشعر المغذي بزيت الأرجان',
-      image: frute,
-      alt: 'Frute',
-      ratingCount: '(35)',
-      price: '310 ج.م',
-      oldPrice: '390 ج.م',
-      badge: 'الأكثر مبيعاً',
-    },
-    {
-      id: 4,
-      category: 'العناية بالجسم',
-      title: 'مقشر الجسم الطبيعي بالقهوة',
-      image: shia,
-      alt: 'Shia',
-      ratingCount: '(52)',
-      price: '220 ج.م',
-      oldPrice: null,
-      badge: 'الأكثر مبيعاً',
-    },
-    {
-      id: 5,
-      category: 'العناية بالبشرة',
-      title: 'غسول وجه إضافي للتجربة',
-      image: lcar,
-      alt: 'Lcar',
-      ratingCount: '(12)',
-      price: '200 ج.م',
-      oldPrice: null,
-      badge: 'الأكثر مبيعاً',
-    },
-  ];
+  const [imageTilt, setImageTilt] = useState({ x: 0, y: 0, moveX: 0, moveY: 0 });
+  const [hoveredImageKey, setHoveredImageKey] = useState(null);
+  const [activeProduct, setActiveProduct] = useState(null);
 
   const checkScrollPosition = () => {
     if (scrollRef.current) {
@@ -110,8 +113,9 @@ function PestSeler() {
 
   const scroll = (direction) => {
     if (scrollRef.current) {
-      const cardWidth = scrollRef.current.querySelector('div')?.offsetWidth || 300;
-      const scrollAmount = direction === 'right' ? -cardWidth - 23 : cardWidth + 23;
+      const cardWidth = scrollRef.current.querySelector('[data-product-card]')?.offsetWidth || 300;
+      const gap = window.innerWidth >= 768 ? 24 : 16;
+      const scrollAmount = direction === 'right' ? -(cardWidth + gap) : cardWidth + gap;
 
       scrollRef.current.scrollBy({
         left: scrollAmount,
@@ -120,10 +124,139 @@ function PestSeler() {
     }
   };
 
+  const handleImageMouseMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const rx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ry = (e.clientY - rect.top) / rect.height - 0.5;
+    setImageTilt({
+      x: -(ry * 10),
+      y: rx * 10,
+      moveX: rx * 6,
+      moveY: ry * 6,
+    });
+  };
+
+  const handleImageMouseLeave = () => {
+    setImageTilt({ x: 0, y: 0, moveX: 0, moveY: 0 });
+    setHoveredImageKey(null);
+  };
+
+  const isAnyActive = activeProduct !== null;
+
   return (
     <div>
-      <section className="py-12 bg-gradient-to-b from-[#659287] to-[#CFECF3]">
-        <div className="container mx-auto px-4 bg-white/20 py-10 rounded-2xl shadow-lg">
+      {/* طبقة بلور على كامل الشاشة عند تفعيل كارت */}
+      <div
+        onClick={() => setActiveProduct(null)}
+        aria-hidden="true"
+        className={`fixed inset-0 z-30 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          isAnyActive
+            ? 'pointer-events-auto backdrop-blur-md bg-slate-950/35 opacity-100'
+            : 'pointer-events-none opacity-0'
+        }`}
+      />
+
+      {/* الكارت النشط مكبّر في منتصف الشاشة (60vw x 60vh) */}
+      <div
+        onClick={() => setActiveProduct(null)}
+        className={`fixed inset-0 z-40 flex items-center justify-center p-[20vh] transition-opacity duration-300 ease-out ${
+          isAnyActive ? 'pointer-events-auto opacity-100' : 'pointer-events-none opacity-0'
+        }`}
+      >
+        {activeProduct && (
+          <div
+            dir="rtl"
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-[60vw] h-[60vh] min-w-[300px] min-h-[280px] rounded-3xl border border-white/30 bg-white overflow-y-auto shadow-2xl transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] flex flex-col md:flex-row"
+          >
+            <button
+              type="button"
+              onClick={() => setActiveProduct(null)}
+              aria-label="إغلاق"
+              className="absolute top-3 left-3 z-30 w-9 h-9 rounded-full bg-white/95 text-slate-900 hover:bg-pink-600 hover:text-white font-bold text-sm flex items-center justify-center shadow cursor-pointer transition-colors"
+            >
+              ✕
+            </button>
+
+            <div
+              onMouseEnter={() => setHoveredImageKey('modal-img')}
+              onMouseMove={handleImageMouseMove}
+              onMouseLeave={handleImageMouseLeave}
+              className="relative md:w-1/2 h-48 md:h-full bg-gray-100 shrink-0 overflow-hidden"
+            >
+              <span className="absolute top-3 right-3 bg-pink-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow z-10">
+                {activeProduct.badge}
+              </span>
+              {getSafeImageUrl(activeProduct.image, '') && (
+                <img
+                  src={getSafeImageUrl(activeProduct.image, '')}
+                  alt={String(activeProduct.alt || activeProduct.title || 'منتج')}
+                  className="w-full h-full object-cover transition-transform duration-200 ease-out will-change-transform"
+                  style={{
+                    transform:
+                      hoveredImageKey === 'modal-img'
+                        ? `perspective(900px) translate3d(${imageTilt.moveX}px, ${imageTilt.moveY}px, 0) rotateX(${imageTilt.x * 0.8}deg) rotateY(${imageTilt.y * 0.8}deg) scale(1.03)`
+                        : 'perspective(900px) translate3d(0px, 0px, 0) rotateX(0deg) rotateY(0deg) scale(1)',
+                  }}
+                />
+              )}
+            </div>
+
+            <div className="p-6 flex flex-col justify-between flex-grow text-right">
+              <div>
+                <span className="text-xs font-semibold text-pink-600">
+                  {activeProduct.category}
+                </span>
+                <h3 className="text-xl sm:text-2xl font-extrabold text-gray-800 mt-1">
+                  {String(activeProduct.title || 'منتج')}
+                </h3>
+
+                <div className="flex items-center gap-1.5 my-3">
+                  <span className="text-yellow-400 text-sm">★★★★★</span>
+                  <span className="text-gray-500 text-xs">{activeProduct.ratingCount}</span>
+                </div>
+              </div>
+
+              <div className="pt-4 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <span className="text-pink-600 font-bold text-lg sm:text-xl">
+                    {activeProduct.price}
+                  </span>
+                  {activeProduct.oldPrice && (
+                    <span className="text-gray-400 text-xs sm:text-sm line-through mr-2">
+                      {activeProduct.oldPrice}
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <Link
+                    to={`/product/${activeProduct.id}`}
+                    className="px-4 py-2.5 rounded-xl border border-pink-200 text-pink-600 hover:bg-pink-50 text-xs sm:text-sm font-bold transition-colors"
+                  >
+                    التفاصيل
+                  </Link>
+                  <button
+                    type="button"
+                    className="bg-pink-600 hover:bg-pink-700 text-white px-4 py-2.5 rounded-xl transition-colors duration-300 cursor-pointer text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow"
+                    title="إضافة للسلة"
+                  >
+                    <span>🛒</span>
+                    <span>إضافة للسلة</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      <section className="relative py-12 bg-gradient-to-b from-[#659287] to-[#CFECF3]">
+        <div
+          className={`container mx-auto px-4 bg-white/20 py-10 rounded-2xl shadow-lg transition-all duration-300 ${
+            isAnyActive ? 'blur-[4px] opacity-55' : 'blur-0 opacity-100'
+          }`}
+        >
           <div className="flex flex-row justify-between items-center mb-8 gap-4 w-[95%] ml-auto">
             <Link
               to="/all-products"
@@ -185,26 +318,44 @@ function PestSeler() {
                 const safeImg = getSafeImageUrl(product.image, '');
                 const safeTitle = String(product.title || 'منتج');
                 const safeAlt = String(product.alt || safeTitle);
+                const cardKey = `${product.id}-${index}`;
+                const isImageHovered = !isAnyActive && hoveredImageKey === cardKey;
 
                 return (
                   <div
-                    key={`${product.id}-${index}`}
+                    key={cardKey}
+                    data-product-card
                     dir="rtl"
-                    className="w-[calc(50%-8px)] sm:w-[calc(50%-12px)] md:w-[calc(33.333%-16px)] lg:w-[calc(25%-18px)] flex-shrink-0 bg-white rounded-2xl border border-gray-100 hover:border-pink-200 active:border-pink-200 shadow-sm hover:shadow-md active:shadow-md transition-all duration-300 flex flex-col overflow-hidden group text-right"
+                    onClick={() => setActiveProduct(product)}
+                    className="w-full sm:w-[calc(50%-12px)] md:w-[calc(33.333%-16px)] lg:w-[calc(25%-18px)] flex-shrink-0 bg-white rounded-2xl border border-gray-100 hover:border-pink-200 active:border-pink-200 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col overflow-hidden group text-right cursor-pointer"
                   >
-                    <div className="relative bg-gray-50 h-48 md:h-60 overflow-hidden flex items-center justify-center">
-                      <span className="absolute top-3 right-3 bg-pink-600 text-white text-xs font-bold px-2.5 py-1 rounded-full shadow-sm z-10 animate-pulse">
+                    <div
+                      onMouseEnter={() => setHoveredImageKey(cardKey)}
+                      onMouseMove={handleImageMouseMove}
+                      onMouseLeave={handleImageMouseLeave}
+                      className="relative bg-gray-50 h-48 md:h-60 overflow-hidden flex items-center justify-center"
+                    >
+                      <span className="absolute top-3 right-3 bg-pink-600 text-white text-xs font-bold px-2.5 py-1 rounded-full shadow-sm z-20 pointer-events-none animate-pulse">
                         {product.badge}
                       </span>
-                     < Link to={`/product/${product.id}`} title="details" className="absolute inset-0 z-20" />
+                      <Link
+                        to={`/product/${product.id}`}
+                        title="details"
+                        onClick={(e) => e.stopPropagation()}
+                        className="absolute inset-0 z-20"
+                      />
                       {safeImg && (
                         <img
-                          className="w-full h-full object-cover transition-transform duration-300 hover:scale-105 active:scale-105"
+                          className="w-full h-full object-cover transition-transform duration-200 ease-out will-change-transform"
+                          style={{
+                            transform: isImageHovered
+                              ? `perspective(900px) translate3d(${imageTilt.moveX}px, ${imageTilt.moveY}px, 0) rotateX(${imageTilt.x}deg) rotateY(${imageTilt.y}deg) scale(1.03)`
+                              : 'perspective(900px) translate3d(0px, 0px, 0) rotateX(0deg) rotateY(0deg) scale(1)',
+                          }}
                           src={safeImg}
                           alt={safeAlt}
                         />
                       )}
-                      <Link/>
                     </div>
 
                     <div className="p-4 flex flex-col flex-grow">
@@ -231,7 +382,8 @@ function PestSeler() {
                         </div>
                         <button
                           type="button"
-                          className="bg-pink-50 hover:bg-pink-600 active:bg-pink-600 text-pink-600 hover:text-white active:text-white p-2.5 rounded-xl transition-colors duration-300 cursor-pointer"
+                          onClick={(e) => e.stopPropagation()}
+                          className="bg-pink-50 hover:bg-pink-600 active:bg-pink-600 text-pink-600 hover:text-white active:text-white p-2.5 rounded-xl transition-colors duration-300 cursor-pointer relative z-20"
                           title="إضافة للسلة"
                         >
                           <span className="text-lg">🛒</span>

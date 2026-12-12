@@ -189,9 +189,9 @@ export default function Navbar() {
               <Link to="/" className={navLinkClass}>
                 الرئيسية
               </Link>
-              <a href="#" className={navLinkClass}>
+              <Link to="/Companies" className={navLinkClass}>
                 قائمة الشركات
-              </a>
+              </Link>
               <Link to="/all-products" className={navLinkClass}>
                 كل المنتجات
               </Link>
@@ -205,25 +205,25 @@ export default function Navbar() {
 
                 <div className="absolute top-full right-0 w-56 bg-white shadow-[0_10px_60px_rgba(0,0,0,0.08)] rounded-b-xl py-2 border border-gray-100 z-[999] opacity-0 invisible translate-y-1 [perspective:500px] [transform:rotateX(-20deg)] origin-top transition-all duration-300 ease-linear group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:[transform:rotateX(0deg)]">
                   {categories.map((category) => (
-                    <a
+                    <Link
                       key={category}
-                      href="#"
+                      to={`/all-products?category=${encodeURIComponent(category)}`}
                       className="flex items-center justify-between px-4 py-2.5 text-sm text-gray-700 hover:bg-blue-50/70 hover:text-blue-600 hover:pr-5 transition-all duration-200 border-b last:border-b-0 border-gray-100/80"
                     >
                       <span>{category}</span>
                       <i className="fa-solid fa-angle-left text-[11px] opacity-60"></i>
-                    </a>
+                    </Link>
                   ))}
                 </div>
               </div>
 
-              <Link to="/about" className={navLinkClass}>
+              <Link to="/About" className={navLinkClass}>
                 من نحن
               </Link>
-              <Link to="/returnpolicy" className={navLinkClass}>
+              <Link to="/ReturnPolicy" className={navLinkClass}>
                 سياسة الاستبدال والاسترجاع
               </Link>
-              <Link to="/contact" className={`${navLinkClass} mr-3`}>
+              <Link to="/Contact" className={`${navLinkClass} mr-3`}>
                 اتصل بنا
               </Link>
             </nav>
@@ -390,133 +390,95 @@ export default function Navbar() {
             )}
           </div>
         )}
-      </header>
 
-      {/* Mobile Drawer Menu with Slide & Backdrop Animation */}
-      <div
-        className={`fixed inset-0 z-[1000] xl:hidden transition-all duration-500 ${
-          isMobileMenuOpen
-            ? 'visible opacity-100 pointer-events-auto'
-            : 'invisible opacity-0 pointer-events-none'
-        }`}
-      >
-        {/* Backdrop Overlay */}
-        <div
-          onClick={() => setIsMobileMenuOpen(false)}
-          className={`fixed inset-0 bg-black/50 transition-opacity duration-500 ${
-            isMobileMenuOpen ? 'opacity-100' : 'opacity-0'
-          }`}
-        />
-
-        {/* Sliding Drawer */}
-        <div
-          ref={mobileMenuRef}
-          className={`fixed top-0 right-0 h-full w-72 max-w-[85vw] bg-[#1C1C1C] text-white shadow-2xl p-5 overflow-y-auto transition-transform duration-500 ease-in-out ${
-            isMobileMenuOpen ? 'translate-x-0' : 'translate-x-full'
-          }`}
-        >
-          <div className="flex items-center justify-between pb-4 mb-4 border-b border-white/10">
+        {/* Mobile Menu Drawer / Dropdown */}
+        {isMobileMenuOpen && (
+          <div
+            ref={mobileMenuRef}
+            onClick={(e) => e.stopPropagation()}
+            className="xl:hidden bg-white border-t border-gray-200 px-4 pt-2 pb-4 space-y-2 shadow-lg"
+          >
             <Link
               to="/"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-2 text-lg font-bold text-white"
-            >
-              <img src={logo} className="h-9 w-9 rounded-md" alt="Mekkah Logo" />
-              <span>Store</span>
-            </Link>
-            <button
-              type="button"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="text-white/80 hover:text-orange-400 p-1.5 transition"
-            >
-              <i className="fa-solid fa-xmark text-lg"></i>
-            </button>
-          </div>
-
-          <div className="space-y-1 divide-y divide-white/10">
-            <Link
-              onClick={() => setIsMobileMenuOpen(false)}
-              to="/"
-              className="block py-2.5 text-sm font-medium text-white hover:text-orange-400 transition"
+              className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50 transition"
             >
               الرئيسية
             </Link>
             <Link
-              onClick={() => setIsMobileMenuOpen(false)}
               to="/Companies"
-              className="block py-2.5 text-sm font-medium text-white hover:text-orange-400 transition"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50 transition"
             >
               قائمة الشركات
             </Link>
             <Link
-              onClick={() => setIsMobileMenuOpen(false)}
               to="/all-products"
-              className="block py-2.5 text-sm font-medium text-white hover:text-orange-400 transition"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50 transition"
             >
               كل المنتجات
             </Link>
             <Link
-              onClick={() => setIsMobileMenuOpen(false)}
               to="/About"
-              className="block py-2.5 text-sm font-medium text-white hover:text-orange-400 transition"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50 transition"
             >
               من نحن
             </Link>
 
-            {/* Submenu Accordion with Arrow Rotation */}
-            <div className="py-1">
-              <button
-                type="button"
+            <div className="relative group cursor-pointer px-3 py-2 rounded-md hover:bg-gray-50">
+              <div
                 onClick={() => setIsMobileSubmenuOpen((prev) => !prev)}
-                className="w-full flex items-center justify-between py-2 text-sm font-medium text-white hover:text-orange-400 transition"
+                className="flex items-center justify-between text-base font-medium text-gray-700 hover:text-blue-600 transition"
               >
                 <span>الأقسام</span>
-                <span
-                  className={`w-7 h-7 rounded bg-orange-500 text-white flex items-center justify-center transition-transform duration-300 ${
-                    isMobileSubmenuOpen ? 'rotate-90 bg-white text-orange-500' : 'rotate-0'
+                <i
+                  className={`fa-solid fa-chevron-down text-xs transition-transform duration-200 ${
+                    isMobileSubmenuOpen ? 'rotate-180' : ''
                   }`}
-                >
-                  <i className="fa-solid fa-chevron-left text-xs"></i>
-                </span>
-              </button>
+                ></i>
+              </div>
 
+              {/* القائمة المنسدلة */}
               <div
-                className={`overflow-hidden transition-all duration-300 ${
-                  isMobileSubmenuOpen ? 'max-h-96 opacity-100 pt-1 pb-2' : 'max-h-0 opacity-0'
-                }`}
+                className={`${
+                  isMobileSubmenuOpen ? 'block' : 'hidden'
+                } group-hover:block mt-2 mr-3 pr-3 border-r-2 border-blue-100 bg-white rounded-md py-1 space-y-1`}
               >
-                <div className="pr-3 space-y-1 border-r border-white/15">
-                  {categories.map((category) => (
-                    <a
-                      key={category}
-                      href="#"
-                      onClick={() => setIsMobileMenuOpen(false)}
-                      className="block py-1.5 px-2 text-xs text-white/85 hover:text-orange-400 rounded transition"
-                    >
-                      {category}
-                    </a>
-                  ))}
-                </div>
+                {categories.map((category) => (
+                  <Link
+                    key={category}
+                    to={`/all-products?category=${encodeURIComponent(category)}`}
+                    onClick={() => {
+                      setIsMobileSubmenuOpen(false);
+                      setIsMobileMenuOpen(false);
+                    }}
+                    className="block px-3 py-1.5 rounded-md text-sm text-gray-700 hover:bg-gray-50 hover:text-blue-600 transition"
+                  >
+                    {category}
+                  </Link>
+                ))}
               </div>
             </div>
 
             <Link
-              onClick={() => setIsMobileMenuOpen(false)}
               to="/ReturnPolicy"
-              className="block py-2.5 text-sm font-medium text-white hover:text-orange-400 transition"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50 transition"
             >
               سياسة الاستبدال والاسترجاع
             </Link>
             <Link
-              onClick={() => setIsMobileMenuOpen(false)}
               to="/Contact"
-              className="block py-2.5 text-sm font-medium text-white hover:text-orange-400 transition"
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-blue-600 hover:bg-gray-50 transition"
             >
               اتصل بنا
             </Link>
           </div>
-        </div>
-      </div>
+        )}
+      </header>
     </div>
   );
 }
