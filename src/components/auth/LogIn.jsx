@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
 export default function Login() {
@@ -23,7 +23,7 @@ export default function Login() {
   };
 
   return (
-    <div className="flex items-center justify-center bg-gradient-to-b from-[#CFECF3] to-[#659287] px-4 py-12" dir="rtl">
+    <div className="flex items-center justify-center bg-gradient-to-b from-brand-light to-brand-500 px-4 py-12" dir="rtl">
       <div className="max-w-md w-full bg-white/70 p-8 rounded-2xl shadow-xl border border-gray-100">
         {/* رأس الصفحة والشعار */}
         <div className="text-center pb-6">
@@ -51,7 +51,7 @@ export default function Login() {
                 required
                 value={formData.email}
                 onChange={handleChange}
-                className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-pink-600 focus:border-transparent outline-none transition text-right"
+                className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-accent-600 focus:border-transparent outline-none transition text-right"
                 placeholder="name@example.com"
               />
             </div>
@@ -71,7 +71,7 @@ export default function Login() {
                 required
                 value={formData.password}
                 onChange={handleChange}
-                className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-pink-600 focus:border-transparent outline-none transition text-right"
+                className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-accent-600 focus:border-transparent outline-none transition text-right"
                 placeholder="••••••••"
               />
               <Link to="/forgot-password" className="text-xs text-gray-600 hover:underline" style={{ marginBottom: '0.5rem' }}>
@@ -84,7 +84,7 @@ export default function Login() {
           <div style={{ marginTop: '1.5rem' }}>
             <button
               type="submit"
-              className="w-full py-3 px-4 bg-pink-500 hover:bg-pink-600 active:bg-pink-600 text-white font-semibold rounded-lg shadow-md transition duration-200 focus:outline-none focus:ring-2 focus:ring-pink-500 focus:ring-offset-2 cursor-pointer"
+              className="w-full py-3 px-4 bg-accent-500 hover:bg-accent-600 active:bg-accent-600 text-white font-semibold rounded-lg shadow-md transition duration-200 focus:outline-none focus:ring-2 focus:ring-accent-500 focus:ring-offset-2 cursor-pointer"
             >
               تسجيل الدخول
             </button>
@@ -94,7 +94,7 @@ export default function Login() {
           <div className="text-center" style={{ marginTop: '1.5rem' }}>
             <p className="text-sm text-gray-600">
               ليس لديك حساب حتى الآن؟{' '}
-              <Link to="/Register" className="text-pink-600 font-medium hover:underline animate-pulse">
+              <Link to="/register" className="text-accent-600 font-medium hover:underline animate-pulse">
                 إنشاء حساب جديد
               </Link>
             </p>

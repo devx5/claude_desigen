@@ -1,46 +1,33 @@
-import React, { createContext, useState, useEffect } from 'react';
-import axios from 'axios';
+import { useState, useEffect } from 'react';
+import { getProducts } from '../services/products';
+import { isCancelled } from '../lib/api';
+import { ProductsContext } from './productsContextValue';
 
-export const ProductsContext = createContext();
-
-export const ProductsProvider = ({ children }) => {
+export function ProductsProvider({ children }) {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     const controller = new AbortController();
 
-    axios
-      .get('https://dummyjson.com/products', {
-        signal: controller.signal,
-        timeout: 10000,
-      })
-      .then((response) => {
-        const items = Array.isArray(response?.data?.products)
-          ? response.data.products
-          : [];
-        setProducts(items);
-      })
-      .catch((error) => {
-        if (axios.isCancel?.(error) || error?.code === 'ERR_CANCELED') {
-          return;
-        }
+    getProducts({ signal: controller.signal })
+      .then(setProducts)
+      .catch((err) => {
+        if (isCancelled(err)) return;
         setProducts([]);
+        setError(err);
       })
       .finally(() => {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
+        if (!controller.signal.aborted) setLoading(false);
       });
 
-    return () => {
-      controller.abort();
-    };
+    return () => controller.abort();
   }, []);
 
   return (
-    <ProductsContext.Provider value={{ products, loading }}>
+    <ProductsContext.Provider value={{ products, loading, error }}>
       {children}
     </ProductsContext.Provider>
   );
-};
+}

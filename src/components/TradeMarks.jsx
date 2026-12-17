@@ -1,4 +1,4 @@
-import React from 'react';
+import SectionHeading from './ui/SectionHeading';
 
 const brands = [
   { id: 1, name: 'ESSENCE' },
@@ -10,38 +10,42 @@ const brands = [
 ];
 
 export default function TradeMarks() {
-  const repeatedBrands = [...brands, ...brands, ...brands];
+  // Two copies so the strip loops without a gap
+  const repeatedBrands = [...brands, ...brands];
 
   return (
-    <section className="py-10 bg-gradient-to-b from-[#CFECF3] to-[#659287] overflow-hidden">
-      <div className="relative w-full overflow-hidden py-10 bg-white/30 rounded-2xl border border-slate-200 shadow-lg">
-        <div className="flex gap-4 sm:gap-6 w-max marquee-track">
-          {repeatedBrands.map((brand, index) => {
-            const safeName = String(brand?.name || '');
-
-            return (
-              <div
-                key={`${brand?.id ?? 'brand'}-${index}`}
-                className="w-36 sm:w-48 h-20 sm:h-24 bg-white rounded-2xl border border-slate-200 flex items-center justify-center font-bold text-slate-700 text-sm sm:text-base shadow-sm hover:shadow-md active:shadow-md hover:border-pink-500 active:border-pink-500 hover:text-pink-600 active:text-pink-600 transition cursor-pointer shrink-0 select-none transform hover:-translate-y-1"
+    <section className="section">
+      <div className="container-page">
+        <SectionHeading title="ماركات عالمية نثق بها" />
+        <div
+          className="relative overflow-hidden rounded-[var(--radius-card)] py-2"
+          style={{
+            maskImage: 'linear-gradient(to left, transparent, black 8%, black 92%, transparent)',
+            WebkitMaskImage: 'linear-gradient(to left, transparent, black 8%, black 92%, transparent)',
+          }}
+        >
+          {/* dir="ltr" keeps the scroll math simple; the brand names are Latin */}
+          <ul dir="ltr" className="flex w-max marquee-track">
+            {repeatedBrands.map((brand, index) => (
+              <li
+                key={`${brand.id}-${index}`}
+                aria-hidden={index >= brands.length ? 'true' : undefined}
+                className="me-4 sm:me-6 w-36 sm:w-48 h-16 sm:h-20 bg-white rounded-2xl border border-gray-200 flex items-center justify-center font-bold text-gray-700 text-sm sm:text-base shadow-sm hover:border-accent-500 hover:text-accent-600 transition-colors shrink-0 select-none"
               >
-                {safeName}
-              </div>
-            );
-          })}
+                {brand.name}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
 
       <style>{`
-        @keyframes marquee {
-          0% { transform: translateX(0%); }
-          100% { transform: translateX(-50%); }
+        @keyframes brand-marquee {
+          from { transform: translateX(0); }
+          to { transform: translateX(-50%); }
         }
-        .marquee-track {
-          animation: marquee 20s linear infinite;
-        }
-        .marquee-track:hover {
-          animation-play-state: paused;
-        }
+        .marquee-track { animation: brand-marquee 30s linear infinite; }
+        .marquee-track:hover { animation-play-state: paused; }
       `}</style>
     </section>
   );

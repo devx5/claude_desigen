@@ -1,11 +1,10 @@
-import React from 'react';
 import PolicyHeader from './PolicyHeader.jsx';
 import ProductTypesPolicy from './ProductTypesPolicy.jsx';
 import RejectedCases from './RejectedCases.jsx';
 import TimeFrames from './TimeFrames.jsx';
 export default function ReturnPolicyPage() {
   return (
-    <div className="bg-gradient-to-b from-[#659287] to-[#CFECF3] min-h-screen py-10 px-4 md:px-8 text-right " dir="rtl">
+    <div className="bg-gradient-to-b from-brand-500 to-brand-light min-h-screen py-10 px-4 md:px-8 text-right " dir="rtl">
       <div className="max-w-5xl mx-auto bg-white/60 rounded-3xl shadow-md p-6 md:p-10 border border-gray-100 space-y-10">
         <PolicyHeader />
         <ProductTypesPolicy />

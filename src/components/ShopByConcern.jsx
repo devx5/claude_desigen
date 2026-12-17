@@ -1,27 +1,13 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 
 import acneImg from '../assets/img/icon/acne.webp';
-import droughtImg from '../assets/img/icon/drought.jpg';
+import droughtImg from '../assets/img/icon/drought.webp';
 import witImg from '../assets/img/icon/wit.webp';
 import hairlessImg from '../assets/img/icon/hairless.webp';
+import { getSafeImageUrl } from '../lib/safeImageUrl';
+import SectionHeading from './ui/SectionHeading';
 
-function getSafeImageUrl(rawUrl, fallback = '') {
-  if (!rawUrl) return fallback;
-  if (typeof rawUrl !== 'string') return rawUrl;
-  const trimmed = rawUrl.trim();
-  if (!trimmed) return fallback;
-  if (trimmed.startsWith('/')) return trimmed;
-  try {
-    const parsed = new URL(trimmed);
-    if (parsed.protocol === 'https:') {
-      return parsed.href;
-    }
-    return fallback;
-  } catch {
-    return fallback;
-  }
-}
 
 const concerns = [
   {
@@ -165,20 +151,17 @@ export default function ShopByConcern() {
       ref={sectionRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="py-12 bg-gradient-to-b from-[#659287] to-[#CFECF3] overflow-x-clip"
+      className="section overflow-x-clip"
     >
-      <div className="container mx-auto px-4 sm:px-6 lg:px-10 bg-white/30 p-6 sm:p-10 lg:p-15 rounded-2xl shadow-lg">
-        <div className="text-center mx-auto" style={{ marginBottom: '2rem' }}>
-          <h2 className="text-2xl md:text-3xl font-extrabold text-slate-800">
-            تسوقي حسب احتياج بشرتك وشعرك
-          </h2>
-          <p className="text-sm text-slate-500 mt-2">
-            اختاري المشكلة التي ترغبين في علاجها واكتشفي المنتجات المخصصة لها
-          </p>
-        </div>
+     <div className="container-page">
+      <div className="panel">
+        <SectionHeading
+          title="تسوقي حسب احتياج بشرتك وشعرك"
+          subtitle="اختاري المشكلة التي ترغبين في علاجها واكتشفي المنتجات المخصصة لها"
+        />
 
         {/* موبايل: كارت واحد ظاهر | تابلت/شاشات متوسطة: 2 أعمدة (4 كروت في مربعين فوق بعض) | ديسكتوب: 4 كروت في صف */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 max-w-xs sm:max-w-2xl lg:max-w-none mx-auto">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
           {concerns.map((item, index) => {
             const safeBgImage = getSafeImageUrl(item.bgImage, '');
             const safeTitle = String(item.title || 'احتياج');
@@ -191,14 +174,30 @@ export default function ShopByConcern() {
                 style={scrollStyle}
                 className="will-change-transform"
               >
-                <div
-                  className="relative group block aspect-square rounded-2xl border overflow-hidden cursor-pointer shadow-sm hover:shadow-md active:shadow-md bg-cover bg-center"
+                <Link
+                  to="/all-products"
+                  aria-label={safeTitle}
+                  className="relative group block aspect-square rounded-2xl border border-white/70 overflow-hidden cursor-pointer shadow-sm hover:shadow-md active:shadow-md bg-gray-100"
                   style={{
-                    ...(safeBgImage ? { backgroundImage: `url(${safeBgImage})` } : {}),
                     transform: `perspective(900px) rotateX(${mouseTilt.x}deg) rotateY(${mouseTilt.y}deg)`,
                     transition: 'transform 600ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 500ms ease',
                   }}
                 >
+                  {safeBgImage && (
+                    <img
+                      src={safeBgImage}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                      className="absolute inset-0 w-full h-full object-cover"
+                    />
+                  )}
+
+                  {/* العنوان ظاهر دايماً (مهم للموبايل: مفيش hover على اللمس) */}
+                  <div className="absolute inset-x-0 bottom-0 z-[5] bg-gradient-to-t from-black/75 via-black/30 to-transparent p-3 sm:p-4 pt-10 transition-opacity duration-500 group-hover:opacity-0">
+                    <h3 className="text-white font-bold text-sm sm:text-lg leading-snug">{safeTitle}</h3>
+                  </div>
+
                   {/* طبقة التعتيم المنزلقة من الأعلى للأسفل (feature-one__img::before) */}
                   <div
                     aria-hidden="true"
@@ -206,36 +205,27 @@ export default function ShopByConcern() {
                   />
 
                   {/* المحتوى النصي والزر الصاعد من الأسفل للمنتصف (feature-one__content) */}
-                  <div className="absolute inset-0 z-20 flex flex-col items-center justify-center text-center px-5 py-[60px] opacity-0 translate-y-[50px] group-hover:opacity-100 group-hover:translate-y-0 group-active:opacity-100 group-active:translate-y-0 transition-all duration-1000 ease-in-out">
-                    <h3 className="text-[20px] leading-[34px] font-bold text-white pb-4">
-                      <Link
-                        to="/all-products"
-                        className="text-white hover:text-[#659287] transition-colors duration-500"
-                      >
-                        {safeTitle}
-                      </Link>
-                    </h3>
+                  <div className="absolute inset-0 z-20 hidden sm:flex flex-col items-center justify-center text-center px-5 py-8 opacity-0 translate-y-[50px] group-hover:opacity-100 group-hover:translate-y-0 group-active:opacity-100 group-active:translate-y-0 transition-all duration-1000 ease-in-out">
+                    <p className="text-lg font-bold text-white pb-2">{safeTitle}</p>
 
-                    <p className="text-white/70 text-sm my-[20px] pb-8">
+                    <p className="text-white/80 text-sm pb-5">
                       {safeDescription}
                     </p>
 
                     <div>
-                      <Link
-                        to=""
-                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-white text-[#1C1C1C] hover:bg-[#659287] hover:text-white text-xs font-bold transition-all duration-500 cursor-pointer"
-                      >
-                        <span>&#8592;</span>
+                      <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white text-ink group-hover:bg-brand-500 group-hover:text-white text-sm font-bold transition-all duration-500">
                         <span>استكشفي المنتجات</span>
-                      </Link>
+                        <span aria-hidden="true">&#8592;</span>
+                      </span>
                     </div>
                   </div>
-                </div>
+                </Link>
               </div>
             );
           })}
         </div>
       </div>
+     </div>
     </section>
   );
 }

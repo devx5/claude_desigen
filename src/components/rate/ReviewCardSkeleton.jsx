@@ -1,5 +1,3 @@
-import React from 'react';
-import ReviewCardSkeleton from './ReviewCardSkeleton';
 export default function ReviewCardSkeleton() {
   return (
     <div

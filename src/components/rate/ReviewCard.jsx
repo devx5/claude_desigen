@@ -1,4 +1,3 @@
-import React from 'react';
 import { Star, Quote } from 'lucide-react';
 
 function ReviewCardSkeleton() {
@@ -48,7 +47,7 @@ export default function ReviewCard({ review, isLoading }) {
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-3 left-3 text-[#659287] opacity-15 group-hover:opacity-30 transition-opacity duration-300"
+        className="pointer-events-none absolute top-3 left-3 text-brand-500 opacity-15 group-hover:opacity-30 transition-opacity duration-300"
       >
         <Quote size={40} />
       </div>
@@ -74,12 +73,12 @@ export default function ReviewCard({ review, isLoading }) {
       </div>
 
       <div className="relative z-10 flex items-center gap-3 pt-4 border-t border-gray-100">
-        <div className="w-10 h-10 rounded-full bg-[#659287] text-white flex items-center justify-center font-bold text-lg shrink-0">
+        <div className="w-10 h-10 rounded-full bg-brand-500 text-white flex items-center justify-center font-bold text-lg shrink-0">
           {initial}
         </div>
         <div>
           <h4 className="text-sm font-bold text-gray-900">{safeName}</h4>
-          <span className="text-xs text-[#659287] font-medium">
+          <span className="text-xs text-brand-500 font-medium">
             {safeRole}
           </span>
         </div>

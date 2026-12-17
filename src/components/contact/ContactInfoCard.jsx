@@ -1,4 +1,5 @@
-import React from 'react';
+import { Phone } from 'lucide-react';
+import { FacebookIcon, InstagramIcon, TikTokIcon, WhatsAppIcon } from '../ui/SocialIcons';
 
 const contactMethods = [
  {
@@ -6,37 +7,37 @@ const contactMethods = [
  title: 'الهاتف',
  detail: '+201062773439',
  subText: 'متاحون يومياً من 9 صباحاً حتى 10 مساءً' ,
- icon: <i className="fa-solid fa-square-phone text-[30px] md:text-[40px]" style={{ color: " #25D366" }} />,
+ icon: <Phone aria-hidden="true" className="w-8 h-8 md:w-10 md:h-10 text-[#25D366]" />,
  actionText: 'اتصل بنا',
  actionLink: 'tel:+201062773439',
- color: 'bg-emerald-50 border-emerald-100 text-emerald-700',
+ color: 'bg-brand-50 border-brand-100 text-brand-700',
  },
  {
  id: 1,
  title: 'خدمة العملاء والواتساب',
  detail: '+20 106 277 3439',
  subText: 'نرد على جميع الاستفسارات خلال 24 ساعة',
- icon: <i className="fa-brands fa-square-whatsapp text-[30px] md:text-[40px]" style={{ color: " #25D366" }} />,
+ icon: <WhatsAppIcon className="text-[32px] md:text-[40px] text-[#25D366]" />,
  actionText: 'مراسلة عبر واتساب',
  actionLink: 'https://wa.me/201062773439',
- color: 'bg-emerald-50 border-emerald-100 text-emerald-700',
+ color: 'bg-brand-50 border-brand-100 text-brand-700',
  },
  {
  id: 3,
  title: 'صفحه فيسبوك',
  detail: 'المنصوره، مصر',
  subText: 'شارع الجيش، حي شرق',
- icon: <i className="fa-brands fa-facebook text-[30px] md:text-[40px]" style={{ color: " #0044ff" }} />,
+ icon: <FacebookIcon className="text-[32px] md:text-[40px] text-[#1877F2]" />,
  actionText: 'عرض على الخريطة',
  actionLink: '#',
- color: 'bg-blue-50 border-blue-100 text-blue-700',
+ color: 'bg-brand-50 border-brand-100 text-brand-700',
  },
  {
  id: 4,
  title: 'صفحه انستجرام',
  detail: 'المنصوره، مصر',
  subText: 'شارع الجيش، حي شرق',
- icon: <i className="fa-brands fa-instagram text-[30px] md:text-[40px]" style={{ color: " #E4405F" }} />,
+ icon: <InstagramIcon className="text-[32px] md:text-[40px] text-[#E4405F]" />,
  actionText: 'عرض على الخريطة',
  actionLink: '#',
  color: 'bg-red-50 border-red-100 text-red-700',
@@ -46,10 +47,10 @@ const contactMethods = [
  title: 'صفحه تيكتوك',
  detail: 'المنصوره، مصر',
  subText: 'شارع الجيش، حي شرق',
- icon:  <i className="fa-brands fa-tiktok text-[30px] md:text-[40px]" />,
+ icon:  <TikTokIcon className="text-[32px] md:text-[40px] text-ink" />,
  actionText: 'عرض على الخريطة',
  actionLink: '#',
- color: 'bg-blue-50 border-blue-100 text-blue-700',
+ color: 'bg-brand-50 border-brand-100 text-brand-700',
  },
   {
     id: 6,
@@ -65,7 +66,7 @@ const contactMethods = [
 
 export default function ContactInfoCards() {
   return (
-    <section className="py-12 bg-gradient-to-b from-[#CFECF3] to-[#659287]">
+    <section className="py-12 bg-gradient-to-b from-brand-light to-brand-500">
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto shadow-lg rounded-3xl p-6 bg-white/30 border border-gray-200">
           {contactMethods.map((item) => (
@@ -74,16 +75,16 @@ export default function ContactInfoCards() {
               className={`p-6 rounded-2xl border text-center transition-all duration-300 hover:-translate-y-1 active:-translate-y-1 ${item.color}`}
             >
               <div className="text-4xl mb-4">{item.icon}</div>
-              <h3 className="font-bold text-slate-800 text-lg mb-1">{item.title}</h3>
-              <p className="font-extrabold text-slate-900 text-base mb-1" dir="ltr">
+              <h3 className="font-bold text-gray-800 text-lg mb-1">{item.title}</h3>
+              <p className="font-extrabold text-gray-900 text-base mb-1" dir="ltr">
                 {item.detail}
               </p>
-              <p className="text-xs text-slate-500 pb-3">{item.subText}</p>
+              <p className="text-xs text-gray-500 pb-3">{item.subText}</p>
               <a
                 href={item.actionLink}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-block px-4 py-2 bg-white rounded-xl text-xs font-bold shadow-sm border border-slate-200 hover:bg-slate-50 active:bg-slate-100 transition"
+                className="inline-block px-4 py-2 bg-white rounded-xl text-xs font-bold shadow-sm border border-gray-200 hover:bg-gray-50 active:bg-gray-100 transition"
               >
                 {item.actionText}
               </a>

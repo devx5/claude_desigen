@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import { ChevronDown } from 'lucide-react';
+import SectionHeading from './ui/SectionHeading';
 
 const faqs = [
   {
@@ -23,57 +25,68 @@ const faqs = [
   },
 ];
 
+// Structured data so Google can show the questions directly in search results
+const faqJsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({
+    '@type': 'Question',
+    name: f.question,
+    acceptedAnswer: { '@type': 'Answer', text: f.answer },
+  })),
+});
+
 export default function FAQAccordion() {
   const [openId, setOpenId] = useState(null);
 
   const toggleFAQ = (id) => {
-    setOpenId(openId === id ? null : id);
+    setOpenId((current) => (current === id ? null : id));
   };
 
   return (
-    <section className="py-12 bg-gradient-to-b from-[#659287] to-[#CFECF3] border-slate-100">
-      <div className="container mx-auto px-15 max-w-3xl bg-white/30 py-10 rounded-2xl shadow-lg" style={{ marginBottom: '2rem' }}>
-        {/* Title */}
-        <div className="text-center " style={{ marginBottom: '1rem' }}>
-          <h2 className="text-2xl md:text-3xl font-extrabold text-slate-800" >
-            الأسئلة الشائعة
-          </h2>
-          <p className="text-sm text-slate-500 mt-2">
-            إجابات على أكثر الاستفسارات التي تهمك قبل الشراء
-          </p>
-        </div>
+    <section className="section">
+      <script type="application/ld+json">{faqJsonLd}</script>
+      <div className="container-page">
+        <div className="panel max-w-3xl mx-auto">
+          <SectionHeading
+            title="الأسئلة الشائعة"
+            subtitle="إجابات على أكثر الاستفسارات التي تهمك قبل الشراء"
+          />
 
-        {/* Accordion List */}
-        <div className="" >
-          {faqs.map((faq) => {
-            const isOpen = openId === faq.id;
-            return (
-              <div
-                key={faq.id}
-                className="border border-slate-200 rounded-2xl overflow-hidden transition-all duration-200 " style={{ marginBottom: '0.5rem' }}
-              >
-                <button
-                  onClick={() => toggleFAQ(faq.id)}
-                  className="w-full text-right p-5 bg-slate-50/50 hover:bg-slate-50 active:bg-slate-50 flex flex-row-reverse items-center justify-between gap-4 font-bold text-slate-800 text-sm sm:text-base cursor-pointer"
+          <div className="flex flex-col gap-3">
+            {faqs.map((faq) => {
+              const isOpen = openId === faq.id;
+              const panelId = `faq-panel-${faq.id}`;
+              return (
+                <div
+                  key={faq.id}
+                  className="bg-white border border-gray-200 rounded-2xl overflow-hidden transition-shadow duration-200 hover:shadow-sm"
                 >
-                  <span >{faq.question}</span>
-                  <span
-                    className={`transform transition-transform duration-300 text-pink-600 ${
-                      isOpen ? 'rotate-180' : 'rotate-0'
-                    }`}
+                  <button
+                    type="button"
+                    onClick={() => toggleFAQ(faq.id)}
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    className="w-full text-start p-4 sm:p-5 flex items-center justify-between gap-4 font-bold text-ink text-base cursor-pointer"
                   >
-                    ▼
-                  </span>
-                </button>
+                    <span>{faq.question}</span>
+                    <ChevronDown
+                      aria-hidden="true"
+                      className={`w-5 h-5 shrink-0 text-accent-600 transition-transform duration-300 ${
+                        isOpen ? 'rotate-180' : 'rotate-0'
+                      }`}
+                    />
+                  </button>
 
-                {isOpen && (
-                  <div className="flex flex-row-reverse p-5 bg-white border-t border-slate-100 text-slate-600 text-xs sm:text-sm leading-relaxed ">
-                    {faq.answer}
-                  </div>
-                )}
-              </div>
-            );
-          })}
+                  {isOpen && (
+                    <div id={panelId} className="px-4 sm:px-5 pb-5 text-body">
+                      {faq.answer}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
     </section>

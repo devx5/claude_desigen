@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Copy, Send } from 'lucide-react';
 import { buildWhatsAppLink, copyToClipboard } from './ReviewHelpers';
 
@@ -50,20 +50,20 @@ export default function PrivateFeedback({ brandName, whatsappNumber, onShowToast
 
   return (
     <section aria-label="ملاحظة خاصة للإدارة" className="pt-1">
-      <div className="rounded-2xl bg-stone-50/90 border border-stone-200/80 p-4 space-y-3">
+      <div className="rounded-2xl bg-gray-50/90 border border-gray-200/80 p-4 space-y-3">
         <div className="flex items-center justify-between gap-2">
           <div className="text-right py-4">
-            <h2 className="text-sm font-bold text-stone-800">
+            <h2 className="text-sm font-bold text-gray-800">
               عندك ملاحظة أو اقتراح خاص للإدارة؟
             </h2>
-            <p className="text-xs text-stone-500">
+            <p className="text-xs text-gray-500">
               اكتبها هنا وهتوصلنا مباشرة لتحسين تجربتك الأونلاين
             </p>
           </div>
           <button
             type="button"
             onClick={handleToggle}
-            className="px-3.5 py-2 rounded-xl bg-white hover:bg-stone-100 border border-stone-200 text-xs font-bold text-stone-800 transition shrink-0 cursor-pointer"
+            className="px-3.5 py-2 rounded-xl bg-white hover:bg-gray-100 border border-gray-200 text-xs font-bold text-gray-800 transition shrink-0 cursor-pointer"
           >
             {feedbackOpen ? 'إغلاق' : 'اكتب ملاحظة'}
           </button>
@@ -77,7 +77,7 @@ export default function PrivateFeedback({ brandName, whatsappNumber, onShowToast
               value={noteText}
               onChange={(e) => setNoteText(e.target.value)}
               placeholder="اكتب ملاحظتك أو اقتراحك بكل وضوح..."
-              className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-200 text-sm text-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-500 resize-none"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-gray-200 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-amber-500 resize-none"
               required
             />
             <div className="flex flex-col sm:flex-row gap-2">
@@ -87,11 +87,11 @@ export default function PrivateFeedback({ brandName, whatsappNumber, onShowToast
                 value={contactInfo}
                 onChange={(e) => setContactInfo(e.target.value)}
                 placeholder="الاسم أو رقم الموبايل (اختياري)"
-                className="flex-1 px-3.5 py-2 rounded-xl bg-white border border-stone-200 text-xs sm:text-sm text-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                className="flex-1 px-3.5 py-2 rounded-xl bg-white border border-gray-200 text-xs sm:text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-amber-500"
               />
               <button
                 type="submit"
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-pink-600 hover:bg-pink-700 text-white text-xs sm:text-sm font-bold transition active:scale-[0.99] shrink-0 cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-accent-600 hover:bg-accent-700 text-white text-xs sm:text-sm font-bold transition active:scale-[0.99] shrink-0 cursor-pointer"
               >
                 <Send className="w-3.5 h-3.5" />
                 <span>إرسال عبر واتساب</span>
@@ -101,7 +101,7 @@ export default function PrivateFeedback({ brandName, whatsappNumber, onShowToast
         )}
 
         {pendingNote && (
-          <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-stone-800 text-xs space-y-2">
+          <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-gray-800 text-xs space-y-2">
             <div className="flex items-center justify-between gap-2">
               <span className="font-bold text-amber-900">
                 رقم واتساب غير متاح حالياً — نص الملاحظة جاهز للنسخ:
@@ -115,7 +115,7 @@ export default function PrivateFeedback({ brandName, whatsappNumber, onShowToast
                 <span>نسخ النص</span>
               </button>
             </div>
-            <p className="whitespace-pre-line text-stone-700 bg-white/80 p-2.5 rounded-lg border border-amber-100">
+            <p className="whitespace-pre-line text-gray-700 bg-white/80 p-2.5 rounded-lg border border-amber-100">
               {pendingNote}
             </p>
           </div>

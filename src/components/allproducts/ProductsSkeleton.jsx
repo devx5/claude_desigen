@@ -1,11 +1,10 @@
-import React from 'react';
 import Skeleton from 'react-loading-skeleton';
 import 'react-loading-skeleton/dist/skeleton.css';
 
 export default function ProductsSkeleton() {
   return (
   <div>
-      <div className=" px-4 py-8 bg-gradient-to-b from-[#659287] to-[#CFECF3]" dir="rtl">
+      <div className=" px-4 py-8 bg-gradient-to-b from-brand-500 to-brand-light" dir="rtl">
                {/* شيبه سيكشن الأقسام والـ Header عشان الصفحة متهتزش */}
                <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
                  {[...Array(6)].map((_, index) => (

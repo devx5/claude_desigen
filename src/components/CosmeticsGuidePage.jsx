@@ -1,8 +1,8 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 
 import acneImg from '../assets/img/icon/acne.webp';
-import droughtImg from '../assets/img/icon/drought.jpg';
+import droughtImg from '../assets/img/icon/drought.webp';
 import witImg from '../assets/img/icon/wit.webp';
 import hairlessImg from '../assets/img/icon/hairless.webp';
 
@@ -157,14 +157,14 @@ export default function CosmeticsGuidePage() {
       ref={sectionRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative min-h-screen py-12 bg-gradient-to-b from-[#659287] to-[#CFECF3] overflow-x-clip"
+      className="relative min-h-screen py-12 bg-gradient-to-b from-brand-500 to-brand-light overflow-x-clip"
     >
       {/* بلور على كامل الشاشة عند تفعيل الكارت بالضغط */}
       <div
         onClick={() => setActiveCardId(null)}
         aria-hidden="true"
         className={`fixed inset-0 z-30 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          isAnyActive ? 'pointer-events-auto backdrop-blur-md bg-slate-950/35 opacity-100' : 'pointer-events-none opacity-0'
+          isAnyActive ? 'pointer-events-auto backdrop-blur-md bg-gray-950/35 opacity-100' : 'pointer-events-none opacity-0'
         }`}
       />
 
@@ -195,7 +195,7 @@ export default function CosmeticsGuidePage() {
               type="button"
               onClick={() => setActiveCardId(null)}
               aria-label="إغلاق"
-              className="absolute top-4 left-4 z-30 w-9 h-9 rounded-full bg-white/90 text-slate-900 hover:bg-white font-bold text-sm flex items-center justify-center shadow cursor-pointer"
+              className="absolute top-4 left-4 z-30 w-9 h-9 rounded-full bg-white/90 text-gray-900 hover:bg-white font-bold text-sm flex items-center justify-center shadow cursor-pointer"
             >
               ✕
             </button>
@@ -204,7 +204,7 @@ export default function CosmeticsGuidePage() {
               <h2 className="text-2xl sm:text-3xl font-extrabold text-white pb-3">
                 <Link
                   to={activeCard.to}
-                  className="text-white hover:text-[#CFECF3] transition-colors duration-300"
+                  className="text-white hover:text-brand-light transition-colors duration-300"
                 >
                   {activeCard.title}
                 </Link>
@@ -216,7 +216,7 @@ export default function CosmeticsGuidePage() {
 
               <Link
                 to={activeCard.to}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-white text-[#1C1C1C] hover:bg-[#659287] hover:text-white text-xs sm:text-sm font-bold transition-all duration-300 shadow cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-white text-[#1C1C1C] hover:bg-brand-500 hover:text-white text-xs sm:text-sm font-bold transition-all duration-300 shadow cursor-pointer"
               >
                 <span>&#8592;</span>
                 <span>استكشفي المنتجات</span>
@@ -232,10 +232,10 @@ export default function CosmeticsGuidePage() {
             isAnyActive ? 'blur-[4px] opacity-50' : 'blur-0 opacity-100'
           }`}
         >
-          <h1 className="text-2xl md:text-3xl font-extrabold text-slate-800">
+          <h1 className="text-2xl md:text-3xl font-extrabold text-gray-800">
             أقسام العناية والتجميل
           </h1>
-          <p className="text-sm text-slate-600 mt-2">
+          <p className="text-sm text-gray-600 mt-2">
             اختاري القسم المناسب لتصفح المستحضرات والمنتجات المخصصة لاحتياجك
           </p>
         </div>

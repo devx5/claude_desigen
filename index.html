@@ -1,14 +1,52 @@
 <!doctype html>
-<html lang="en">
+<html lang="ar" dir="rtl">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 
-    <title>cosmetics-store</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <!-- Default SEO tags; each page overrides title/description/canonical through <Seo /> -->
+    <title>مكه ستور | منتجات عناية بالبشرة ومستحضرات تجميل أصلية</title>
+    <meta
+      name="description"
+      content="متجر مكه لمستحضرات التجميل والعناية بالبشرة والشعر: منتجات أصلية 100%، شحن سريع لكل المحافظات، والدفع عند الاستلام."
+    />
+    <meta name="theme-color" content="#659287" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="مكه ستور" />
+    <meta property="og:locale" content="ar_EG" />
+    <meta property="og:title" content="مكه ستور | منتجات عناية بالبشرة ومستحضرات تجميل أصلية" />
+    <meta property="og:description" content="منتجات أصلية 100%، شحن سريع لكل المحافظات، والدفع عند الاستلام." />
+    <meta property="og:image" content="/og-image.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Start connecting to the product API early (saves a round trip on the first request) -->
+    <link rel="preconnect" href="https://dummyjson.com" crossorigin />
+    <link rel="dns-prefetch" href="https://cdn.dummyjson.com" />
+
+    <!-- Store info for Google (Organization) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "Store",
+        "name": "مكه ستور",
+        "url": "https://lasttestmkstore-vutm.vercel.app/",
+        "logo": "https://lasttestmkstore-vutm.vercel.app/icon-512.png",
+        "telephone": "+201062773439",
+        "sameAs": [
+          "https://www.facebook.com/profile.php?id=61594241914299",
+          "https://www.instagram.com/mekka_cosmetics"
+        ]
+      }
+    </script>
   </head>
-  <body class="">
+  <body>
+    <noscript>من فضلك فعّل JavaScript لاستخدام المتجر.</noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

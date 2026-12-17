@@ -1,24 +1,17 @@
-import React, { useState, useContext, useRef, useEffect } from 'react';
+import { useState, useContext, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import Skeleton from 'react-loading-skeleton';
 import 'react-loading-skeleton/dist/skeleton.css';
 
-import { ProductsContext } from '../context/ProductContext';
+import { Star, ShoppingCart, Check, ArrowLeft } from 'lucide-react';
+import { ProductsContext } from '../context/productsContextValue';
+import SectionHeading from './ui/SectionHeading';
+import { formatPrice } from '../lib/format';
 
-function getSafeImageUrl(rawUrl, fallback = '') {
-  const trimmed = String(rawUrl || '').trim();
-  if (!trimmed) return fallback;
-  if (trimmed.startsWith('/')) return trimmed;
-  try {
-    const parsed = new URL(trimmed);
-    if (parsed.protocol === 'https:') {
-      return parsed.href;
-    }
-    return fallback;
-  } catch {
-    return fallback;
-  }
-}
+// How many products the home page shows; the rest are on /all-products
+const HOME_PRODUCTS_LIMIT = 8;
+import { getSafeImageUrl } from '../lib/safeImageUrl';
+
 
 const ProductsSection = () => {
   const { products, loading } = useContext(ProductsContext);
@@ -65,12 +58,12 @@ const ProductsSection = () => {
 
   if (loading) {
     return (
-      <div className="px-2 sm:px-4 py-8 bg-gradient-to-b from-[#CFECF3] to-[#659287]" dir="rtl">
-        <h2 className="text-2xl py-6 sm:py-8 text-center font-bold text-gray-800 mb-6 sm:mb-8">
-          منتجات التجميل والعناية
-        </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6 max-w-7xl mx-auto">
-          {[...Array(6)].map((_, index) => (
+      <section className="section" aria-busy="true">
+       <div className="container-page">
+        <div className="panel">
+        <SectionHeading title="منتجات التجميل والعناية" />
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+          {[...Array(4)].map((_, index) => (
             <div
               key={index}
               className="bg-white/40 rounded-2xl shadow-sm border border-gray-200 overflow-hidden flex flex-col justify-between p-4 sm:p-5"
@@ -100,19 +93,23 @@ const ProductsSection = () => {
             </div>
           ))}
         </div>
-      </div>
+        </div>
+       </div>
+      </section>
     );
   }
 
   return (
-    <section className="py-2 sm:py-4 px-2 sm:px-4 md:px-8 mx-auto bg-gradient-to-b from-[#CFECF3] to-[#659287]">
-      <div className="bg-white/30 p-3 sm:p-6 md:p-10 rounded-2xl shadow-md max-w-7xl mx-auto">
-        <h2 className="text-2xl py-6 sm:py-8 text-center font-bold text-gray-800 mb-6 sm:mb-8">
-          منتجات التجميل والعناية
-        </h2>
+    <section className="section">
+     <div className="container-page">
+      <div className="panel">
+        <SectionHeading
+          title="منتجات التجميل والعناية"
+          subtitle="منتجات أصلية مختارة بعناية لكل احتياجاتك"
+        />
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 max-h-[1408px] sm:max-h-[1350px] sm:max-h-[1570px] lg:max-h-[1020px] pb-6 overflow-hidden transition-all duration-500">
-          {safeProducts.map((product, index) => {
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+          {safeProducts.slice(0, HOME_PRODUCTS_LIMIT).map((product, index) => {
             if (!product || typeof product !== 'object') return null;
 
             const productId = product.id;
@@ -136,10 +133,14 @@ const ProductsSection = () => {
                 <Link
                   to={`/product/${safeIdParam}`}
                   title="details"
-                  className="overflow-hidden relative bg-gray-50 h-56 sm:h-52"
+                  className="overflow-hidden relative bg-gray-50 aspect-square"
                 >
                   {safeThumbnail && (
                     <img
+                      loading="lazy"
+                      decoding="async"
+                      width="300"
+                      height="300"
                       src={safeThumbnail}
                       alt={safeTitle}
                       className="w-full h-full object-cover group-hover:scale-105 group-active:scale-105 transition-transform duration-500"
@@ -147,60 +148,57 @@ const ProductsSection = () => {
                   )}
                 </Link>
 
-                <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between">
+                <div className="p-3 sm:p-5 flex-1 flex flex-col justify-between">
                   <Link to={`/product/${safeIdParam}`} title="details" className="flex-1">
-                    <h3 className="font-bold text-gray-800 text-lg sm:text-xl mb-1.5">{safeTitle}</h3>
-                    <p className="text-gray-500 text-sm line-clamp-2 mb-4">{safeDescription}</p>
+                    <h3 className="text-card-title line-clamp-2 mb-1">{safeTitle}</h3>
+                    <p className="hidden sm:block text-sm text-muted line-clamp-2 mb-3">{safeDescription}</p>
                   </Link>
 
                   <div className="flex items-center justify-between mt-2">
-                    <span className="font-bold text-emerald-700 text-lg sm:text-xl">
-                      {safePrice.toFixed(2)} $
+                    <span className="font-extrabold text-accent-600 text-base sm:text-lg">
+                      {formatPrice(safePrice)}
                     </span>
                   </div>
                 </div>
 
-                <div className="px-4 sm:px-5 pb-3 flex items-center justify-center gap-1.5 dir-ltr">
+                <div className="px-3 sm:px-5 pb-3 flex items-center justify-start gap-0.5" aria-label={`التقييم ${currentRating} من 5`}>
                   {[1, 2, 3, 4, 5].map((star) => (
                     <button
                       key={star}
                       type="button"
                       onClick={() => handleRate(productId, star)}
-                      className="focus:outline-none transition-transform hover:scale-125 active:scale-125 duration-150 cursor-pointer"
+                      aria-label={`تقييم ${star} من 5`}
+                      className="p-0.5 transition-transform hover:scale-125 active:scale-125 duration-150 cursor-pointer"
                     >
-                      <i
-                        className={`fa-star ${
-                          star <= currentRating
-                            ? 'fa-solid text-amber-400'
-                            : 'fa-regular text-gray-300'
-                        } text-lg sm:text-xl`}
+                      <Star
+                        aria-hidden="true"
+                        className={`w-4 h-4 sm:w-5 sm:h-5 ${
+                          star <= currentRating ? 'fill-amber-400 text-amber-400' : 'text-gray-300'
+                        }`}
                       />
                     </button>
                   ))}
                 </div>
 
-                <div className="p-4 sm:p-5 pt-0">
+                <div className="p-3 sm:p-5 pt-0">
                   <button
                     type="button"
                     onClick={() => handleAddToCart(product)}
-                    className={`w-full text-white py-3 rounded-xl font-medium transition-colors flex items-center justify-center cursor-pointer gap-2 ${
+                    className={`btn w-full text-white text-sm sm:text-base ${
                       isAdded
-                        ? 'bg-green-600 hover:bg-green-700 active:bg-green-700'
-                        : 'bg-pink-600 hover:bg-pink-700 active:bg-pink-700'
+                        ? 'bg-brand-600 hover:bg-brand-700 active:bg-brand-700'
+                        : 'bg-accent-600 hover:bg-accent-700 active:bg-accent-700'
                     }`}
                   >
                     {isAdded ? (
                       <>
-                        <span>تمت الإضافة بنجاح</span>
-                        <i className="fa-solid fa-check" style={{ color: 'rgb(255, 255, 255)' }} />
+                        <span>تمت الإضافة</span>
+                        <Check aria-hidden="true" className="w-4 h-4" />
                       </>
                     ) : (
                       <>
-                        <span>تسوق الآن</span>
-                        <i
-                          className="fa-solid fa-cart-shopping"
-                          style={{ color: 'rgb(255, 255, 255)' }}
-                        />
+                        <span>أضف للسلة</span>
+                        <ShoppingCart aria-hidden="true" className="w-4 h-4" />
                       </>
                     )}
                   </button>
@@ -210,16 +208,14 @@ const ProductsSection = () => {
           })}
         </div>
 
-        <div className="mt-20 sm:mt-24 md:py-4 lg:py-8 text-center">
-          <Link
-            to="/all-products"
-            className="inline-block bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-800 text-white font-semibold px-8 py-3 rounded-xl transition-all duration-300 shadow-md"
-          >
-            <i className="fa-solid fa-arrow-left mr-2" />
-            <span>عرض الكل</span>
+        <div className="mt-8 md:mt-10 text-center">
+          <Link to="/all-products" className="btn btn-outline">
+            <span>عرض كل المنتجات</span>
+            <ArrowLeft aria-hidden="true" className="w-4 h-4" />
           </Link>
         </div>
       </div>
+     </div>
     </section>
   );
 };

@@ -1,35 +1,30 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
+import { Sparkles, ArrowLeft } from 'lucide-react';
+
 export default function SkinQuizBanner() {
   return (
-    <section className="py-10 bg-gradient-to-b from-[#CFECF3] to-[#659287] ">
-      <div className="container mx-auto px-4 py-10 rounded-2xl ">
-        <div className="relative overflow-hidden rounded-3xl  p-8 sm:p-12 text-white shadow-xl ">
-          
-          {/* دوائر خلفية جمالية */}
-          <div className="absolute -top-24 -left-24 w-72 h-72 rounded-full  blur-2xl pointer-events-none" />
-          <div className="absolute -bottom-24 -right-24 w-72 h-72 rounded-full  blur-2xl pointer-events-none" />
-
-          <div className="relative z-10 max-w-2xl mx-auto text-center">
-            {/* الشارة العلوية */}
-            <span className="inline-block px-4 py-1.5 rounded-full bg-white/20 backdrop-blur-md text-xs sm:text-sm font-semibold mb-4 border border-white/30 animate-bounce text-black" style={{marginBottom: "9px"}}>
-               مستشار التجميل الذكي
+    <section className="section">
+      <div className="container-page">
+        <div className="relative overflow-hidden rounded-[var(--radius-card)] bg-gradient-to-l from-brand-600 to-brand-400 px-6 py-10 md:px-12 md:py-14 text-white shadow-lg">
+          <div
+            aria-hidden="true"
+            className="absolute -top-20 -left-20 w-64 h-64 rounded-full bg-white/10 blur-2xl pointer-events-none"
+          />
+          <div className="relative z-10 max-w-2xl mx-auto text-center flex flex-col items-center gap-4">
+            <span className="inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-white/20 border border-white/30 text-sm font-semibold">
+              <Sparkles aria-hidden="true" className="w-4 h-4" />
+              مستشار التجميل الذكي
             </span>
 
-            {/* العنوان الرئيسي */}
-            <h2 className="text-2xl sm:text-4xl font-extrabold mb-4 leading-tight text-black">
-              مُحتارة في اختيار الروتين المناسب لبشرتك؟
-            </h2>
+            <h2 className="text-section-title !text-white">مُحتارة في اختيار الروتين المناسب لبشرتك؟</h2>
 
-            {/* الوصف */}
-            <p className="text-black text-sm sm:text-base mb-8 leading-relaxed " style={{marginTop: "9px" , marginBottom:"9px"}}>
-              أجيبي عن 4 أسئلة بسيطة خلال دقيقة واحدة، وسنقوم بتحليل احتياج بشرتك وترشيح المنتجات المثالية لكِ بدقة.
+            <p className="text-white/90 text-base md:text-lg leading-relaxed">
+              أجيبي عن 4 أسئلة بسيطة خلال دقيقة واحدة، وسنرشّح لكِ المنتجات المناسبة لاحتياج بشرتك بدقة.
             </p>
 
-            {/* زر البدء */}
-            <Link to="/cosmetics_guide" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-pink-600 text-white font-bold rounded-2xl shadow-lg hover:bg-pink-50 hover:scale-105 transition-all duration-300 active:scale-95 text-sm sm:text-base cursor-pointer hover:text-black">
-              <span>&#8592;</span>
+            <Link to="/cosmetics_guide" className="btn btn-primary mt-2 shadow-lg">
               <span>ابدأي اختبار البشرة الآن</span>
+              <ArrowLeft aria-hidden="true" className="w-4 h-4" />
             </Link>
           </div>
         </div>

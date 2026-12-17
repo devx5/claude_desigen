@@ -1,6 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import axios from 'axios';
 import {
   ChevronRight,
   ChevronLeft,
@@ -14,21 +13,12 @@ import {
   RotateCcw,
   ArrowRight,
 } from 'lucide-react';
+import { getSafeImageUrl } from '../../lib/safeImageUrl';
+import { getProduct } from '../../services/products';
+import { isCancelled } from '../../lib/api';
+import Seo from '../Seo';
+import { formatPrice } from '../../lib/format';
 
-function getSafeImageUrl(rawUrl, fallback = '') {
-  const trimmed = String(rawUrl || '').trim();
-  if (!trimmed) return fallback;
-  if (trimmed.startsWith('/')) return trimmed;
-  try {
-    const parsed = new URL(trimmed);
-    if (parsed.protocol === 'https:') {
-      return parsed.href;
-    }
-    return fallback;
-  } catch {
-    return fallback;
-  }
-}
 
 const ProductDetails = () => {
   const { id } = useParams();
@@ -59,10 +49,7 @@ const ProductDetails = () => {
 
     const fetchProduct = async () => {
       try {
-        const { data } = await axios.get(
-          `https://dummyjson.com/products/${encodeURIComponent(cleanId)}`,
-          { signal: controller.signal, timeout: 10000 }
-        );
+        const data = await getProduct(cleanId, { signal: controller.signal });
 
         if (!controller.signal.aborted) {
           const rawImages = Array.isArray(data?.images) ? data.images : [];
@@ -77,7 +64,7 @@ const ProductDetails = () => {
           setLoading(false);
         }
       } catch (err) {
-        if (axios.isCancel?.(err) || err?.code === 'ERR_CANCELED') {
+        if (isCancelled(err)) {
           return;
         }
         if (!controller.signal.aborted) {
@@ -107,7 +94,7 @@ const ProductDetails = () => {
   if (loading) {
     return (
       <div
-        className="bg-gradient-to-b from-[#659287] to-[#CFECF3] min-h-screen py-8 animate-pulse"
+        className="bg-gradient-to-b from-brand-500 to-brand-light min-h-screen py-8 animate-pulse"
         dir="rtl"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -161,7 +148,7 @@ const ProductDetails = () => {
     return (
       <div className="max-w-7xl mx-auto px-4 py-16 text-center" dir="rtl">
         <p className="text-red-600 font-bold mb-4">{error || 'المنتج غير موجود'}</p>
-        <Link to="/all-products" className="text-sm font-bold text-pink-600 underline">
+        <Link to="/all-products" className="text-sm font-bold text-accent-600 underline">
           العودة إلى المنتجات
         </Link>
       </div>
@@ -195,15 +182,41 @@ const ProductDetails = () => {
     setSelectedImage(images[nextIndex]);
   };
 
+  // Structured data: lets Google show price, stock and rating under the result
+  const productJsonLd = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: safeTitle,
+    image: images,
+    description: String(product.description || '').slice(0, 300),
+    brand: product.brand ? { '@type': 'Brand', name: String(product.brand) } : undefined,
+    offers: {
+      '@type': 'Offer',
+      price: safePrice.toFixed(2),
+      priceCurrency: import.meta.env.VITE_CURRENCY || 'EGP',
+      availability: safeStock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+    },
+    aggregateRating: Number(product.rating) > 0
+      ? { '@type': 'AggregateRating', ratingValue: Number(product.rating).toFixed(1), reviewCount: Array.isArray(product.reviews) ? Math.max(1, product.reviews.length) : 1 }
+      : undefined,
+  });
+
   return (
-    <div className="bg-gradient-to-b from-[#659287] to-[#CFECF3] min-h-screen py-8" dir="rtl">
+    <div className="min-h-screen py-8">
+      <Seo
+        title={safeTitle}
+        description={String(product.description || '').slice(0, 155)}
+        path={`/product/${encodeURIComponent(String(product.id ?? ''))}`}
+        image={images[0]}
+      />
+      <script type="application/ld+json">{productJsonLd}</script>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-2 text-xs text-gray-500 pb-3">
-          <Link to="/" className="hover:text-pink-600">
+          <Link to="/" className="hover:text-accent-600">
             الرئيسية
           </Link>
           <span>/</span>
-          <Link to="/all-products" className="hover:text-pink-600">
+          <Link to="/all-products" className="hover:text-accent-600">
             المنتجات
           </Link>
           <span>/</span>
@@ -214,7 +227,7 @@ const ProductDetails = () => {
           <div className="lg:col-span-6 flex flex-col gap-4">
             <div className="relative aspect-square w-full bg-gray-50 rounded-2xl overflow-hidden border border-gray-100">
               {activeImage && (
-                <img
+                <img fetchPriority="high" decoding="async"
                   src={activeImage}
                   alt={safeTitle}
                   className="w-full h-full object-contain p-4"
@@ -227,7 +240,7 @@ const ProductDetails = () => {
                     type="button"
                     onClick={handlePrevImage}
                     aria-label="الصورة السابقة"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 border border-gray-200 flex items-center justify-center text-gray-700 hover:text-pink-600 transition shadow-sm"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 border border-gray-200 flex items-center justify-center text-gray-700 hover:text-accent-600 transition shadow-sm"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>
@@ -236,7 +249,7 @@ const ProductDetails = () => {
                     type="button"
                     onClick={handleNextImage}
                     aria-label="الصورة التالية"
-                    className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 border border-gray-200 flex items-center justify-center text-gray-700 hover:text-pink-600 transition shadow-sm"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 border border-gray-200 flex items-center justify-center text-gray-700 hover:text-accent-600 transition shadow-sm"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
@@ -253,11 +266,11 @@ const ProductDetails = () => {
                     onClick={() => setSelectedImage(img)}
                     className={`w-20 h-20 flex-shrink-0 rounded-xl overflow-hidden border-2 transition bg-gray-50 ${
                       activeImage === img
-                        ? 'border-pink-600'
+                        ? 'border-accent-600'
                         : 'border-gray-200 opacity-75 hover:opacity-100'
                     }`}
                   >
-                    <img
+                    <img loading="lazy" decoding="async"
                       src={img}
                       alt={`${safeTitle} ${idx + 1}`}
                       className="w-full h-full object-contain p-1"
@@ -271,12 +284,12 @@ const ProductDetails = () => {
           <div className="lg:col-span-6 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between gap-2 pb-15">
-                <span className="text-xs font-extrabold uppercase tracking-wider text-pink-600 bg-pink-50 px-3 py-2 rounded-full animate-pulse">
+                <span className="text-xs font-extrabold uppercase tracking-wider text-accent-600 bg-accent-50 px-3 py-2 rounded-full animate-pulse">
                   {String(product.brand || product.category || 'منتج')}
                 </span>
                 <span
                   className={`text-xs font-bold ${
-                    safeStock > 0 ? 'text-emerald-600' : 'text-red-500'
+                    safeStock > 0 ? 'text-brand-600' : 'text-red-500'
                   }`}
                 >
                   {safeStock > 0 ? `متوفر (${safeStock} قطعة)` : 'غير متوفر حالياً'}
@@ -296,16 +309,16 @@ const ProductDetails = () => {
               </div>
 
               <div className="flex items-baseline gap-3 border-b border-gray-100 pb-3">
-                <span className="text-3xl font-black text-pink-600 pl-2">
-                  ${safePrice.toFixed(2)}
+                <span className="text-3xl font-black text-accent-600 pl-2">
+                  {formatPrice(safePrice)}
                 </span>
                 {oldPrice && (
                   <span className="text-sm text-gray-400 line-through">
-                    ${oldPrice.toFixed(2)}
+                    {formatPrice(oldPrice)}
                   </span>
                 )}
                 {safeDiscount > 0 && (
-                  <span className="text-xs font-bold text-pink-600 bg-pink-50 px-2.5 py-1 rounded-full">
+                  <span className="text-xs font-bold text-accent-600 bg-accent-50 px-2.5 py-1 rounded-full">
                     وفر {Math.round(safeDiscount)}%
                   </span>
                 )}
@@ -346,7 +359,7 @@ const ProductDetails = () => {
                   type="button"
                   disabled={safeStock <= 0}
                   onClick={handleAddToCart}
-                  className="flex-1 min-w-[200px] bg-pink-600 hover:bg-pink-700 disabled:bg-gray-300 text-white font-bold py-3.5 px-6 rounded-xl transition flex items-center justify-center gap-2 shadow-sm cursor-pointer"
+                  className="flex-1 min-w-[200px] bg-accent-600 hover:bg-accent-700 disabled:bg-gray-300 text-white font-bold py-3.5 px-6 rounded-xl transition flex items-center justify-center gap-2 shadow-sm cursor-pointer"
                 >
                   <ShoppingBag className="w-5 h-5" />
                   <span>إضافة إلى السلة</span>
@@ -375,15 +388,15 @@ const ProductDetails = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-6 border-t border-gray-100 text-xs text-gray-600">
               <div className="flex items-center gap-2 bg-gray-50 p-3 rounded-xl">
-                <Truck className="w-4 h-4 text-pink-600 flex-shrink-0" />
+                <Truck className="w-4 h-4 text-accent-600 flex-shrink-0" />
                 <span>توصيل سريع وآمن</span>
               </div>
               <div className="flex items-center gap-2 bg-gray-50 p-3 rounded-xl">
-                <ShieldCheck className="w-4 h-4 text-pink-600 flex-shrink-0" />
+                <ShieldCheck className="w-4 h-4 text-accent-600 flex-shrink-0" />
                 <span>منتجات أصلية 100%</span>
               </div>
               <div className="flex items-center gap-2 bg-gray-50 p-3 rounded-xl">
-                <RotateCcw className="w-4 h-4 text-pink-600 flex-shrink-0" />
+                <RotateCcw className="w-4 h-4 text-accent-600 flex-shrink-0" />
                 <span>إرجاع سهل وميسر</span>
               </div>
             </div>
@@ -393,7 +406,7 @@ const ProductDetails = () => {
         <div className="pt-3">
           <Link
             to="/all-products"
-            className="inline-flex items-center gap-2 text-xs font-bold text-gray-600 hover:text-pink-600"
+            className="inline-flex items-center gap-2 text-xs font-bold text-gray-600 hover:text-accent-600"
           >
             <ArrowRight className="w-4 h-4" />
             <span>العودة لتصفح المنتجات</span>

@@ -1,4 +1,3 @@
-import React from 'react';
 import { Filter } from 'lucide-react';
 
 export default function MobileFilterBar({ productCount, onOpenDrawer }) {
@@ -11,7 +10,7 @@ export default function MobileFilterBar({ productCount, onOpenDrawer }) {
             </span>
             <button
               onClick={onOpenDrawer}
-              className="px-4 py-2.5 bg-pink-600 hover:bg-pink-700 active:bg-pink-800 text-white text-xs font-bold rounded-xl flex items-center gap-2 transition shadow-sm active:scale-95"
+              className="px-4 py-2.5 bg-accent-600 hover:bg-accent-700 active:bg-accent-800 text-white text-xs font-bold rounded-xl flex items-center gap-2 transition shadow-sm active:scale-95"
             >
               <Filter className="w-4 h-4" />
               تصفية المنتجات

@@ -1,31 +1,17 @@
-import React, { useRef, useEffect, useState } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import hairlogo from '../assets/img/icon/hairlogo.jpg';
+import SectionHeading from './ui/SectionHeading';
+import hairlogo from '../assets/img/icon/hairlogo.webp';
 import skin from '../assets/img/icon/skin.webp';
-import selfcare from '../assets/img/icon/selfcare.jpg';
-import mekup from '../assets/img/icon/mekup.jpg';
-import bodycare from '../assets/img/icon/bodycare.jpg';
+import selfcare from '../assets/img/icon/selfcare.webp';
+import mekup from '../assets/img/icon/mekup.webp';
+import bodycare from '../assets/img/icon/bodycare.webp';
 import accessories from '../assets/img/icon/accessories.webp';
 import babycare from '../assets/img/icon/babycare.webp';
-import medical from '../assets/img/icon/medical.png';
+import medical from '../assets/img/icon/medical.webp';
 import supp from '../assets/img/icon/supp.webp';
+import { getSafeImageUrl } from '../lib/safeImageUrl';
 
-function getSafeImageUrl(rawUrl, fallback = '') {
-  if (!rawUrl) return fallback;
-  if (typeof rawUrl !== 'string') return rawUrl;
-  const trimmed = rawUrl.trim();
-  if (!trimmed) return fallback;
-  if (trimmed.startsWith('/')) return trimmed;
-  try {
-    const parsed = new URL(trimmed);
-    if (parsed.protocol === 'https:') {
-      return parsed.href;
-    }
-    return fallback;
-  } catch {
-    return fallback;
-  }
-}
 
 const categories = [
   { id: 1, name: 'العناية بالبشرة', icon: skin, to: '/all-products' },
@@ -110,7 +96,7 @@ function MainDepartment() {
         aria-hidden="true"
         className={`fixed inset-0 z-30 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           isAnyActive
-            ? 'pointer-events-auto backdrop-blur-md bg-slate-950/35 opacity-100'
+            ? 'pointer-events-auto backdrop-blur-md bg-gray-950/35 opacity-100'
             : 'pointer-events-none opacity-0'
         }`}
       />
@@ -144,7 +130,7 @@ function MainDepartment() {
               type="button"
               onClick={() => setActiveCardId(null)}
               aria-label="إغلاق"
-              className="absolute top-4 left-4 z-30 w-9 h-9 rounded-full bg-white/90 text-slate-900 hover:bg-white font-bold text-sm flex items-center justify-center shadow cursor-pointer"
+              className="absolute top-4 left-4 z-30 w-9 h-9 rounded-full bg-white/90 text-gray-900 hover:bg-white font-bold text-sm flex items-center justify-center shadow cursor-pointer"
             >
               ✕
             </button>
@@ -156,7 +142,7 @@ function MainDepartment() {
 
               <Link
                 to={activeCategory.to}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-white text-[#1C1C1C] hover:bg-[#659287] hover:text-white text-xs sm:text-sm font-bold transition-all duration-300 shadow cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-white text-[#1C1C1C] hover:bg-brand-500 hover:text-white text-xs sm:text-sm font-bold transition-all duration-300 shadow cursor-pointer"
               >
                 <span>&#8592;</span>
                 <span>استكشفي القسم</span>
@@ -166,26 +152,23 @@ function MainDepartment() {
         )}
       </div>
 
-      <section className="relative py-12 bg-gradient-to-b from-[#659287] to-[#CFECF3]">
+      <section className="section relative">
+       <div className="container-page">
         <div
-          className={`container mx-auto px-4 bg-white/30 py-10 rounded-2xl shadow-lg transition-all duration-300 ${
+          className={`panel transition-all duration-300 ${
             isAnyActive ? 'blur-[4px] opacity-55' : 'blur-0 opacity-100'
           }`}
         >
-          <div className="text-center">
-            <h2 className="text-3xl md:text-4xl font-bold text-gray-800">
-              تسوق حسب الأقسام الرئيسية
-            </h2>
-            <p className="text-gray-500 text-sm py-3">
-              اختر القسم المناسب لاحتياجاتك واستكشف أفضل المنتجات الأصلية
-            </p>
-          </div>
+          <SectionHeading
+            title="تسوق حسب الأقسام الرئيسية"
+            subtitle="اختر القسم المناسب لاحتياجاتك واستكشف أفضل المنتجات الأصلية"
+          />
 
           <div className="flex items-center gap-2 sm:gap-4">
             <button
               type="button"
               onClick={() => handleScroll('left')}
-              className={`w-10 h-10 rounded-full bg-white border border-gray-200 shadow-md flex items-center justify-center text-gray-700 hover:bg-pink-600 active:bg-pink-600 hover:text-white active:text-white hover:border-pink-600 active:border-pink-600 transition-all duration-300 shrink-0 z-10 ${
+              className={`w-10 h-10 rounded-full bg-white border border-gray-200 shadow-md flex items-center justify-center text-gray-700 hover:bg-accent-600 active:bg-accent-600 hover:text-white active:text-white hover:border-accent-600 active:border-accent-600 transition-all duration-300 shrink-0 z-10 ${
                 isAtStart ? 'opacity-50 grayscale cursor-not-allowed text-gray-800' : ''
               }`}
               disabled={isAtStart}
@@ -222,6 +205,8 @@ function MainDepartment() {
                     >
                       {safeIcon && (
                         <img
+                          loading="lazy"
+                          decoding="async"
                           src={safeIcon}
                           alt={safeName}
                           className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 group-active:scale-110 transition-transform duration-500"
@@ -230,7 +215,7 @@ function MainDepartment() {
 
                       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent transition-opacity duration-300 group-hover:from-black/80" />
 
-                      <span className="relative z-10 font-bold text-white text-sm md:text-base text-center group-hover:text-pink-200 transition-colors">
+                      <span className="relative z-10 font-bold text-white text-sm md:text-base text-center group-hover:text-accent-200 transition-colors">
                         {safeName}
                       </span>
                     </div>
@@ -242,7 +227,7 @@ function MainDepartment() {
             <button
               type="button"
               onClick={() => handleScroll('right')}
-              className={`w-10 h-10 rounded-full bg-white border border-gray-200 shadow-md flex items-center justify-center text-gray-700 hover:bg-pink-600 active:bg-pink-600 hover:text-white active:text-white hover:border-pink-600 active:border-pink-600 transition-all duration-300 shrink-0 z-10 ${
+              className={`w-10 h-10 rounded-full bg-white border border-gray-200 shadow-md flex items-center justify-center text-gray-700 hover:bg-accent-600 active:bg-accent-600 hover:text-white active:text-white hover:border-accent-600 active:border-accent-600 transition-all duration-300 shrink-0 z-10 ${
                 isAtEnd ? 'opacity-50 grayscale cursor-not-allowed text-gray-800' : ''
               }`}
               disabled={isAtEnd}
@@ -252,6 +237,7 @@ function MainDepartment() {
             </button>
           </div>
         </div>
+       </div>
       </section>
     </div>
   );

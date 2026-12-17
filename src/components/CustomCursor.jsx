@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export default function CustomCursor() {
   const outerRef = useRef(null);
@@ -62,8 +62,8 @@ export default function CustomCursor() {
       <div
         ref={outerRef}
         aria-hidden="true"
-        className={`fixed top-0 left-0 w-[25px] h-[25px] rounded-full border border-[#659287] pointer-events-none z-[999991] transition-[background-color,opacity] duration-200 ease-out ${
-          isHovering ? 'bg-[#659287]/40' : 'bg-transparent'
+        className={`fixed top-0 left-0 w-[25px] h-[25px] rounded-full border border-brand-500 pointer-events-none z-[999991] transition-[background-color,opacity] duration-200 ease-out ${
+          isHovering ? 'bg-brand-500/40' : 'bg-transparent'
         }`}
       />
 
@@ -71,7 +71,7 @@ export default function CustomCursor() {
       <div
         ref={innerRef}
         aria-hidden="true"
-        className={`fixed top-0 left-0 rounded-full bg-[#659287] pointer-events-none z-[999991] transition-[width,height,opacity] duration-300 ease-out ${
+        className={`fixed top-0 left-0 rounded-full bg-brand-500 pointer-events-none z-[999991] transition-[width,height,opacity] duration-300 ease-out ${
           isHovering ? 'w-[25px] h-[25px] opacity-40' : 'w-[10px] h-[10px] opacity-30'
         }`}
       />

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Star, MessageSquare, Send } from 'lucide-react';
 
 export default function AddReviewForm({ onAddReview }) {
@@ -36,9 +36,9 @@ export default function AddReviewForm({ onAddReview }) {
   };
 
   return (
-    <div className="max-w-3xl mx-auto w-full bg-white/80 border-green-200 rounded-2xl shadow-lg p-10 border">
+    <div className="max-w-3xl mx-auto w-full bg-white/80 border-brand-200 rounded-2xl shadow-lg p-10 border">
       <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center justify-start gap-2">
-        <MessageSquare className="text-emerald-600 flex justify-end" size={24} />
+        <MessageSquare className="text-brand-600 flex justify-end" size={24} />
         أضف تقييمك ورأيك بكل شفافية
       </h3>
 
@@ -76,7 +76,7 @@ export default function AddReviewForm({ onAddReview }) {
             dir="rtl"
             onChange={(e) => setUserName(e.target.value)}
             placeholder="اكتب اسمك هنا..."
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:outline-none"
           />
         </div>
 
@@ -89,13 +89,13 @@ export default function AddReviewForm({ onAddReview }) {
             onChange={(e) => setNewComment(e.target.value)}
             dir="rtl"
             placeholder="شاركنا تجربتك مع المنتجات..."
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-500 focus:outline-none"
           ></textarea>
         </div>
 
         <button
           type="submit"
-          className="w-full bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-700 text-white font-bold py-3 px-6 rounded-lg transition-colors flex items-center justify-center gap-2 shadow-md cursor-pointer"
+          className="w-full bg-brand-600 hover:bg-brand-700 active:bg-brand-700 text-white font-bold py-3 px-6 rounded-lg transition-colors flex items-center justify-center gap-2 shadow-md cursor-pointer"
         >
           <Send size={18} />
           إرسال التقييم

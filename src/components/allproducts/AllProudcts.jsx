@@ -1,13 +1,13 @@
-import React, { useContext, useState, useMemo, useRef, useEffect } from 'react';
+import { useContext, useState, useMemo, useRef, useEffect } from 'react';
 
-import hairlogo from '../../assets/img/icon/hairlogo.jpg';
+import hairlogo from '../../assets/img/icon/hairlogo.webp';
 import skin from '../../assets/img/icon/skin.webp';
-import selfcare from '../../assets/img/icon/selfcare.jpg';
-import mekup from '../../assets/img/icon/mekup.jpg';
-import bodycare from '../../assets/img/icon/bodycare.jpg';
+import selfcare from '../../assets/img/icon/selfcare.webp';
+import mekup from '../../assets/img/icon/mekup.webp';
+import bodycare from '../../assets/img/icon/bodycare.webp';
 import accessories from '../../assets/img/icon/accessories.webp';
 import babycare from '../../assets/img/icon/babycare.webp';
-import medical from '../../assets/img/icon/medical.png';
+import medical from '../../assets/img/icon/medical.webp';
 import supp from '../../assets/img/icon/supp.webp';
 
 import CategorySection from './CategorySection.jsx';
@@ -15,7 +15,7 @@ import MobileFilterBar from './MobileFilterBar.jsx';
 import ProductCard from './ProductCard.jsx';
 import ProductsSkeleton from './ProductsSkeleton.jsx';
 
-import { ProductsContext } from '../../context/ProductContext.jsx';
+import { ProductsContext } from '../../context/productsContextValue';
 
 import FilterSidebar from '../sideBar/FilterSidebar.jsx';
 import FilterDrawer from '../sideBar/FilterDrawer.jsx';
@@ -150,7 +150,7 @@ const ALLProudcts = () => {
   }
 
   return (
-    <div className="px-4 py-8 bg-gradient-to-b from-[#CFECF3] to-[#659287]" dir="rtl">
+    <div className="px-4 py-8 bg-gradient-to-b from-brand-light to-brand-500" dir="rtl">
       <div className="max-w-7xl mx-auto">
         <CategorySection categories={categories} />
 

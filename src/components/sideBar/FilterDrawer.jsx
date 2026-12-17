@@ -1,4 +1,3 @@
-import React from 'react';
 import FilterSidebar from './FilterSidebar';
 
 export default function FilterDrawer({ isOpen, onClose, filters, setFilters, onReset }) {
@@ -14,11 +13,11 @@ export default function FilterDrawer({ isOpen, onClose, filters, setFilters, onR
 
       {/* القائمة المنزلقة */}
       <div className="relative w-4/5 max-w-xs bg-white/40 h-full shadow-2xl p-4 overflow-y-auto z-10 mr-auto text-right">
-        <div className="flex items-center justify-between pb-3 mb-3 border-b border-slate-100">
-          <span className="font-extrabold text-slate-800 text-sm">تصفية المنتجات</span>
+        <div className="flex items-center justify-between pb-3 mb-3 border-b border-gray-100">
+          <span className="font-extrabold text-gray-800 text-sm">تصفية المنتجات</span>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold flex items-center justify-center text-sm hover:bg-slate-200 transition"
+            className="w-8 h-8 rounded-full bg-gray-100 text-gray-600 font-bold flex items-center justify-center text-sm hover:bg-gray-200 transition"
           >
             ✕
           </button>

@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import ReviewCard from './ReviewCard';
 import AddReviewForm from './AddReviewForm';
+import SectionHeading from '../ui/SectionHeading';
 
 function sanitizeReview(reviewItem) {
   if (!reviewItem || typeof reviewItem !== 'object') return null;
@@ -61,41 +62,52 @@ export default function TestimonialsSection() {
     setReviews((prev) => [cleanReview, ...prev]);
   };
 
+  const [showForm, setShowForm] = useState(false);
+
   const visibleReviews = showAll ? reviews : reviews.slice(0, 3);
 
   return (
-    <section
-      className="bg-gradient-to-b from-[#CFECF3] to-[#659287] px-4 py-10 sm:px-6 lg:px-8 z-10"
-      dir="rtl"
-    >
-      <div className="bg-white/30 p-10 rounded-2xl shadow-lg">
-        <div className="text-center my-8">
-          <h2 className="text-3xl py-3 font-extrabold text-gray-900 tracking-tight sm:text-4xl">
-            آراء عملائنا المميزين
-          </h2>
-          <p className="py-5 text-lg text-black">
-            نعتز بثقتكم ونسعى دائماً لتقديم أفضل تجربة تسوق مستحضرات تجميل وعطور.
-          </p>
-        </div>
+    <section className="section">
+     <div className="container-page">
+      <div className="panel">
+        <SectionHeading
+          title="آراء عملائنا المميزين"
+          subtitle="نعتز بثقتكم ونسعى دائماً لتقديم أفضل تجربة تسوق مستحضرات تجميل وعطور."
+        />
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
           {visibleReviews.map((review, index) => (
             <ReviewCard key={review.id ?? `review-${index}`} review={review} />
           ))}
         </div>
 
-        <div className="text-center py-10">
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          {reviews.length > 3 && (
+            <button
+              type="button"
+              onClick={() => setShowAll((prev) => !prev)}
+              className="btn btn-outline cursor-pointer"
+            >
+              {showAll ? 'إخفاء التعليقات' : 'عرض جميع التعليقات'}
+            </button>
+          )}
           <button
             type="button"
-            onClick={() => setShowAll((prev) => !prev)}
-            className="px-6 py-3 bg-white/80 border-2 border-emerald-600 text-emerald-600 font-bold rounded-xl hover:bg-emerald-600 hover:text-white active:bg-emerald-600 active:text-white transition-all duration-300 shadow-sm cursor-pointer"
+            onClick={() => setShowForm((prev) => !prev)}
+            aria-expanded={showForm}
+            className="btn btn-primary cursor-pointer"
           >
-            {showAll ? 'إخفاء التعليقات' : 'عرض جميع التعليقات'}
+            {showForm ? 'إغلاق النموذج' : 'أضف تقييمك'}
           </button>
         </div>
 
-        <AddReviewForm onAddReview={handleAddReview} />
+        {showForm && (
+          <div className="mt-8">
+            <AddReviewForm onAddReview={handleAddReview} />
+          </div>
+        )}
       </div>
+     </div>
     </section>
   );
 }

@@ -1,4 +1,3 @@
-import React from 'react';
 
 const stats = [
   { id: 1, number: '+50,000', label: 'عميلة أبدت رضاها', icon: '🛍️' },
@@ -9,7 +8,7 @@ const stats = [
 
 export default function StatsCounter() {
   return (
-    <section className="py-12 bg-gradient-to-b from-[#CFECF3] to-[#659287] text-white relative overflow-hidden ">
+    <section className="py-12 bg-gradient-to-b from-brand-light to-brand-500 text-white relative overflow-hidden ">
       {/* خلفية جمالية */}
       <div className="absolute top-0 left-1/4 w-64 h-64 bg-white/5 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-0 right-1/4 w-64 h-64 bg-white/5 rounded-full blur-3xl pointer-events-none" />
@@ -25,7 +24,7 @@ export default function StatsCounter() {
               <p className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight mb-1">
                 {stat.number}
               </p>
-              <p className="text-xs sm:text-sm text-pink-100 font-medium">
+              <p className="text-xs sm:text-sm text-accent-100 font-medium">
                 {stat.label}
               </p>
             </div>
