@@ -14,15 +14,19 @@ const Cart = lazy(() => import('./components/Cart.jsx'));
 const AboutPage = lazy(() => import('./pages/AboutPage.jsx'));
 const ContactPage = lazy(() => import('./pages/ContactPage.jsx'));
 const ReturnPolicyPage = lazy(() => import('./components/returnpolixy/ReturnPolicyPage.jsx'));
-const CosmeticsGuidePage = lazy(() => import('./components/CosmeticsGuidePage.jsx'));
+const SkinQuizPage = lazy(() => import('./pages/SkinQuizPage.jsx'));
+const SkinRoutinePage = lazy(() => import('./pages/SkinRoutinePage.jsx'));
 const Login = lazy(() => import('./components/auth/LogIn.jsx'));
 const Register = lazy(() => import('./components/auth/regester.jsx'));
-const RatePage = lazy(() => import('./components/rate/hub/RatePage.jsx'));
+const RatePage = lazy(() => import('./pages/RatePage.jsx'));
+const RewardsPage = lazy(() => import('./pages/RewardsPage.jsx'));
 const CheckoutPage = lazy(() => import('./pages/CheckoutPage.jsx'));
 const OrderPage = lazy(() => import('./pages/OrderPage.jsx'));
 const TrackOrderPage = lazy(() => import('./pages/TrackOrderPage.jsx'));
 const WishlistPage = lazy(() => import('./pages/WishlistPage.jsx'));
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage.jsx'));
+const BlogPage = lazy(() => import('./pages/BlogPage.jsx'));
+const ArticlePage = lazy(() => import('./pages/ArticlePage.jsx'));
 
 function PageLoader() {
   return (
@@ -50,7 +54,10 @@ function App() {
           <Suspense fallback={<PageLoader />}>
             <Routes>
               <Route path="/" element={<HomePage />} />
-              <Route path="/cosmetics_guide" element={<CosmeticsGuidePage />} />
+              <Route path="/skin-quiz" element={<SkinQuizPage />} />
+              <Route path="/skin-quiz/result" element={<SkinRoutinePage />} />
+              {/* Old beauty advisor link */}
+              <Route path="/cosmetics_guide" element={<Navigate to="/skin-quiz" replace />} />
               <Route path="/cart" element={<Cart />} />
               <Route path="/wishlist" element={<WishlistPage />} />
               <Route path="/checkout" element={<CheckoutPage />} />
@@ -65,6 +72,9 @@ function App() {
               <Route path="/forgot-password" element={<ForgotPasswordPage />} />
               <Route path="/product/:id" element={<ProductDetails />} />
               <Route path="/rate" element={<RatePage />} />
+              <Route path="/rewards" element={<RewardsPage />} />
+              <Route path="/blog" element={<BlogPage />} />
+              <Route path="/blog/:slug" element={<ArticlePage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Suspense>

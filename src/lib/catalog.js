@@ -54,3 +54,37 @@ export function categoryName(slug, fallback) {
 export function categoryOrder(slug) {
   return BY_SLUG[slug]?.order ?? 999;
 }
+
+// "Shop by concern" on the home page. Each concern opens the products page with existing filters.
+// Backend plan (needs approval): a `concerns` table linked to products, then `filters` becomes { concern: slug }.
+export const STORE_CONCERNS = [
+  {
+    slug: 'acne',
+    title: 'حب الشباب والعيوب',
+    description: 'تنقية وتنظيف عميق للبشرة',
+    filters: { category: 'skincare', skin_type: 'oily' },
+  },
+  {
+    slug: 'dryness',
+    title: 'الجفاف والترطيب',
+    description: 'استعادة النضارة والنعومة',
+    filters: { category: 'skincare', skin_type: 'dry' },
+  },
+  {
+    slug: 'brightening',
+    title: 'الهالات والتفتيح',
+    description: 'توحيد لون البشرة والإشراق',
+    filters: { category: 'skincare' },
+  },
+  {
+    slug: 'hair-loss',
+    title: 'تساقط وتقوية الشعر',
+    description: 'تغذية البصيلات وتكثيف الشعر',
+    filters: { category: 'haircare' },
+  },
+];
+
+/** Products page link for a concern, e.g. /all-products?category=skincare&skin_type=oily */
+export function concernLink(concern) {
+  return `/all-products?${new URLSearchParams(concern.filters).toString()}`;
+}

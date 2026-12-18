@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
   ChevronRight,
@@ -7,6 +7,7 @@ import {
   Minus,
   Plus,
   ShoppingBag,
+  Check,
   Truck,
   ShieldCheck,
   RotateCcw,
@@ -28,6 +29,7 @@ const ProductDetails = () => {
   const [selectedImage, setSelectedImage] = useState('');
   const [quantity, setQuantity] = useState(1);
   const [justAdded, setJustAdded] = useState(false);
+  const addedTimer = useRef(0);
   const { addItem } = useCart();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -88,7 +90,8 @@ const ProductDetails = () => {
     if (!product) return;
     addItem(cartItemFromProduct(product), quantity);
     setJustAdded(true);
-    window.setTimeout(() => setJustAdded(false), 2000);
+    clearTimeout(addedTimer.current);
+    addedTimer.current = setTimeout(() => setJustAdded(false), 2000);
   };
 
 
@@ -360,10 +363,12 @@ const ProductDetails = () => {
                   type="button"
                   disabled={safeStock <= 0}
                   onClick={handleAddToCart}
-                  className="flex-1 min-w-[200px] bg-pink-600 hover:bg-pink-700 disabled:bg-gray-300 text-white font-bold py-3.5 px-6 rounded-xl transition flex items-center justify-center gap-2 shadow-sm cursor-pointer"
+                  className={`flex-1 min-w-[200px] disabled:bg-gray-300 text-white font-bold py-3.5 px-6 rounded-xl transition-colors duration-300 flex items-center justify-center gap-2 shadow-sm cursor-pointer ${
+                    justAdded ? 'bg-green-600 hover:bg-green-700' : 'bg-pink-600 hover:bg-pink-700'
+                  }`}
                 >
-                  <ShoppingBag className="w-5 h-5" />
-                  <span>{justAdded ? `تمت إضافة ${quantity} للسلة ✓` : 'إضافة إلى السلة'}</span>
+                  {justAdded ? <Check className="w-5 h-5" aria-hidden="true" /> : <ShoppingBag className="w-5 h-5" aria-hidden="true" />}
+                  <span aria-live="polite">{justAdded ? `تمت إضافة ${quantity} للسلة` : 'إضافة إلى السلة'}</span>
                 </button>
 
                 <WishlistButton item={cartItemFromProduct(product)} variant="square" />

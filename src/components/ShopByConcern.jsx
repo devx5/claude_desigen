@@ -1,231 +1,191 @@
-import { useState, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-
+import { ArrowLeft } from 'lucide-react';
 import acneImg from '../assets/img/icon/acne.webp';
 import droughtImg from '../assets/img/icon/drought.webp';
 import witImg from '../assets/img/icon/wit.webp';
 import hairlessImg from '../assets/img/icon/hairless.webp';
-import { getSafeImageUrl } from '../lib/safeImageUrl';
 import SectionHeading from './ui/SectionHeading';
+import { STORE_CONCERNS, concernLink } from '../lib/catalog';
 
+// Card image per concern slug. Titles, descriptions and filters live in lib/catalog.js.
+const CONCERN_IMAGES = {
+  acne: acneImg,
+  dryness: droughtImg,
+  brightening: witImg,
+  'hair-loss': hairlessImg,
+};
 
-const concerns = [
-  {
-    id: 1,
-    title: 'حب الشباب والعيوب',
-    description: 'تنقية وتنظيف عميق للبشرة',
-    bgImage: acneImg,
-  },
-  {
-    id: 2,
-    title: 'الجفاف والترطيب',
-    description: 'استعادة النضارة والنعومة',
-    bgImage: droughtImg,
-  },
-  {
-    id: 3,
-    title: 'الهالات والتفتيح',
-    description: 'توحيد لون البشرة والإشراق',
-    bgImage: witImg,
-  },
-  {
-    id: 4,
-    title: 'تساقط وتقوية الشعر',
-    description: 'تغذية البصيلات وتكثيف الشعر',
-    bgImage: hairlessImg,
-  },
-];
+const concerns = STORE_CONCERNS.filter((c) => CONCERN_IMAGES[c.slug]).map((c) => ({
+  ...c,
+  image: CONCERN_IMAGES[c.slug],
+  to: concernLink(c),
+}));
+
+const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
+/**
+ * Scroll entrance: cards come in from the sides in pairs (0+1, then 2+3), rotating and fading in,
+ * tied to how far the section has scrolled into view.
+ * Written straight to the DOM in requestAnimationFrame, so scrolling never re-renders React.
+ */
+function entranceStyle(index, progress) {
+  const pairStart = Math.floor(index / 2) * 0.25;
+  const p = Math.max(0, Math.min(1, (progress - pairStart) / 0.75));
+  const inv = 1 - p;
+  const isEven = index % 2 === 0;
+  const isTopPair = index < 2;
+  return {
+    transform: `translate3d(${(isEven ? 115 : -115) * inv}%, ${(isTopPair ? -35 : 35) * inv}px, 0) rotate(${(isEven ? -24 : 24) * inv}deg) scale(${0.88 + 0.12 * p})`,
+    opacity: String(p),
+  };
+}
+
+// Tilt only the card under the mouse, written to the element directly.
+function tiltCard(e) {
+  const el = e.currentTarget;
+  const r = el.getBoundingClientRect();
+  const rx = (e.clientX - r.left) / r.width - 0.5;
+  const ry = (e.clientY - r.top) / r.height - 0.5;
+  el.style.transform = `perspective(900px) rotateX(${(-ry * 10).toFixed(2)}deg) rotateY(${(rx * 10).toFixed(2)}deg) translateY(-4px)`;
+}
+function resetTilt(e) {
+  e.currentTarget.style.transform = '';
+}
 
 export default function ShopByConcern() {
   const sectionRef = useRef(null);
-  const [isVisibleToUser, setIsVisibleToUser] = useState(false);
-  const [scrollProgress, setScrollProgress] = useState(0);
-  const [mouseTilt, setMouseTilt] = useState({ x: 0, y: 0 });
 
-  // لا تبدأ الحركة إلا عندما يصل السيكشن ويكون مرئيًا للمستخدم بوضوح
   useEffect(() => {
-    const node = sectionRef.current;
-    if (!node) return;
+    const section = sectionRef.current;
+    if (!section) return undefined;
+    const cards = [...section.querySelectorAll('[data-concern-card]')];
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    const apply = (progress) => {
+      cards.forEach((card, i) => {
+        const s = entranceStyle(i, progress);
+        card.style.transform = s.transform;
+        card.style.opacity = s.opacity;
+      });
+    };
+
+    // Reduced motion: cards are simply there, no flying in.
+    if (reduced) {
+      cards.forEach((card) => {
+        card.style.transform = '';
+        card.style.opacity = '1';
+        card.style.transition = 'none';
+      });
+      return undefined;
+    }
+
+    let rafId = 0;
+    let listening = false;
+
+    const update = () => {
+      rafId = 0;
+      const rect = section.getBoundingClientRect();
+      const vh = window.innerHeight || 1;
+      const start = vh * 0.85;
+      const end = vh * 0.2;
+      apply(Math.max(0, Math.min(1, (start - rect.top) / (start - end))));
+    };
+    const onScroll = () => {
+      if (!rafId) rafId = requestAnimationFrame(update);
+    };
+    const listen = (on) => {
+      if (on === listening) return;
+      listening = on;
+      const fn = on ? 'addEventListener' : 'removeEventListener';
+      window[fn]('scroll', onScroll, { passive: true });
+      window[fn]('resize', onScroll, { passive: true });
+    };
+
+    // Only follow the scroll while the section is near the screen.
     const observer = new IntersectionObserver(
       ([entry]) => {
-        setIsVisibleToUser(entry.isIntersecting);
+        listen(entry.isIntersecting);
+        if (entry.isIntersecting) onScroll();
       },
-      {
-        threshold: 0.25,
-        rootMargin: '0px 0px -8% 0px',
-      }
+      { rootMargin: '10% 0px 10% 0px' }
     );
-
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
-
-  // حساب تقدم الحركة مع الاسكرول بعد وصول السيكشن لرؤية المستخدم
-  useEffect(() => {
-    if (!isVisibleToUser) return;
-
-    let rafId = null;
-
-    const updateScrollProgress = () => {
-      rafId = null;
-      const node = sectionRef.current;
-      if (!node) return;
-
-      const rect = node.getBoundingClientRect();
-      const windowHeight = window.innerHeight || 1;
-
-      const start = windowHeight * 0.85;
-      const end = windowHeight * 0.2;
-      const rawProgress = (start - rect.top) / (start - end);
-      const clamped = Math.max(0, Math.min(1, rawProgress));
-
-      setScrollProgress(clamped);
-    };
-
-    const onScroll = () => {
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(updateScrollProgress);
-      }
-    };
-
-    updateScrollProgress();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
+    update();
+    observer.observe(section);
 
     return () => {
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
-      if (rafId) window.cancelAnimationFrame(rafId);
+      observer.disconnect();
+      listen(false);
+      if (rafId) cancelAnimationFrame(rafId);
     };
-  }, [isVisibleToUser]);
-
-  // الربط بحركة الماوس
-  const handleMouseMove = (e) => {
-    if (!sectionRef.current) return;
-    const rect = sectionRef.current.getBoundingClientRect();
-    const relX = (e.clientX - rect.left) / rect.width - 0.5;
-    const relY = (e.clientY - rect.top) / rect.height - 0.5;
-
-    setMouseTilt({
-      x: -(relY * 10),
-      y: relX * 10,
-    });
-  };
-
-  const handleMouseLeave = () => {
-    setMouseTilt({ x: 0, y: 0 });
-  };
-
-  // كل مربعين فوق بعض (0 و1 معًا، ثم 2 و3 معًا) يدخلان من خارج الشاشة بدوران وفيد-إن
-  const getPairProgress = (index) => {
-    if (!isVisibleToUser) return 0;
-    const pairIndex = Math.floor(index / 2);
-    const pairStart = pairIndex * 0.25;
-    const pairDuration = 0.75;
-    const localP = (scrollProgress - pairStart) / pairDuration;
-    return Math.max(0, Math.min(1, localP));
-  };
-
-  const getScrollCardStyle = (index) => {
-    const p = getPairProgress(index);
-    const inv = 1 - p;
-
-    const isEven = index % 2 === 0;
-    const isTopPair = index < 2;
-
-    const xPercent = (isEven ? 115 : -115) * inv;
-    const yPx = (isTopPair ? -35 : 35) * inv;
-    const rotateDeg = (isEven ? -24 : 24) * inv;
-    const scale = 0.88 + 0.12 * p;
-
-    return {
-      transform: `translate3d(${xPercent}%, ${yPx}px, 0) rotate(${rotateDeg}deg) scale(${scale})`,
-      opacity: p,
-      transition: 'transform 1100ms cubic-bezier(0.22, 1, 0.36, 1), opacity 1100ms cubic-bezier(0.22, 1, 0.36, 1)',
-    };
-  };
+  }, []);
 
   return (
-    <section
-      ref={sectionRef}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      className="section overflow-x-clip bg-gradient-to-b from-brand-light to-brand-500"
-    >
-     <div className="container-page">
-      <div className="panel">
-        <SectionHeading
-          title="تسوقي حسب احتياج بشرتك وشعرك"
-          subtitle="اختاري المشكلة التي ترغبين في علاجها واكتشفي المنتجات المخصصة لها"
-        />
+    <section ref={sectionRef} className="section overflow-x-clip bg-gradient-to-b from-brand-light to-brand-500">
+      <div className="container-page">
+        <div className="panel">
+          <SectionHeading
+            title="تسوقي حسب احتياج بشرتك وشعرك"
+            subtitle="اختاري المشكلة التي ترغبين في علاجها واكتشفي المنتجات المخصصة لها"
+          />
 
-        {/* موبايل: كارت واحد ظاهر | تابلت/شاشات متوسطة: 2 أعمدة (4 كروت في مربعين فوق بعض) | ديسكتوب: 4 كروت في صف */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
-          {concerns.map((item, index) => {
-            const safeBgImage = getSafeImageUrl(item.bgImage, '');
-            const safeTitle = String(item.title || 'احتياج');
-            const safeDescription = String(item.description || '');
-            const scrollStyle = getScrollCardStyle(index);
-
-            return (
-              <div
-                key={item.id ?? `concern-${index}`}
-                style={scrollStyle}
-                className="will-change-transform"
-              >
-                <Link
-                  to="/all-products"
-                  aria-label={safeTitle}
-                  className="relative group block aspect-square rounded-2xl border border-white/70 overflow-hidden cursor-pointer shadow-sm hover:shadow-md active:shadow-md bg-gray-100"
+          {/* Mobile and tablet: 2 columns | desktop: 4 in a row. Details are always visible (no hover needed). */}
+          <ul className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
+            {concerns.map((item, index) => {
+              const initial = entranceStyle(index, 0);
+              return (
+                <li
+                  key={item.slug}
+                  data-concern-card
+                  className="will-change-transform"
                   style={{
-                    transform: `perspective(900px) rotateX(${mouseTilt.x}deg) rotateY(${mouseTilt.y}deg)`,
-                    transition: 'transform 600ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 500ms ease',
+                    transform: initial.transform,
+                    opacity: initial.opacity,
+                    transition: `transform 1100ms ${EASE}, opacity 1100ms ${EASE}`,
                   }}
                 >
-                  {safeBgImage && (
-                    <img
-                      src={safeBgImage}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      className="absolute inset-0 w-full h-full object-cover"
-                    />
-                  )}
+                  <Link
+                    to={item.to}
+                    onMouseMove={tiltCard}
+                    onMouseLeave={resetTilt}
+                    className="group flex flex-col h-full rounded-2xl overflow-hidden bg-white border border-white/70 shadow-sm hover:shadow-xl focus-visible:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-600"
+                    style={{ transition: `transform 500ms ${EASE}, box-shadow 500ms ease` }}
+                  >
+                    <div className="relative aspect-square overflow-hidden bg-gray-100">
+                      <img
+                        src={item.image}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        draggable="false"
+                        className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105 group-focus-visible:scale-105"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-gradient-to-t from-black/25 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+                      />
+                    </div>
 
-                  {/* العنوان ظاهر دايماً (مهم للموبايل: مفيش hover على اللمس) */}
-                  <div className="absolute inset-x-0 bottom-0 z-[5] bg-gradient-to-t from-black/75 via-black/30 to-transparent p-3 sm:p-4 pt-10 transition-opacity duration-500 group-hover:opacity-0">
-                    <h3 className="text-white font-bold text-sm sm:text-lg leading-snug">{safeTitle}</h3>
-                  </div>
-
-                  {/* طبقة التعتيم المنزلقة من الأعلى للأسفل (feature-one__img::before) */}
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 rounded-2xl bg-black/80 opacity-0 -translate-y-full group-hover:opacity-100 group-hover:translate-y-0 group-active:opacity-100 group-active:translate-y-0 transition-all duration-1000 ease-in-out z-10"
-                  />
-
-                  {/* المحتوى النصي والزر الصاعد من الأسفل للمنتصف (feature-one__content) */}
-                  <div className="absolute inset-0 z-20 hidden sm:flex flex-col items-center justify-center text-center px-5 py-8 opacity-0 translate-y-[50px] group-hover:opacity-100 group-hover:translate-y-0 group-active:opacity-100 group-active:translate-y-0 transition-all duration-1000 ease-in-out">
-                    <p className="text-lg font-bold text-white pb-2">{safeTitle}</p>
-
-                    <p className="text-white/80 text-sm pb-5">
-                      {safeDescription}
-                    </p>
-
-                    <div>
-                      <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-white text-night group-hover:bg-brand-500 group-hover:text-white text-sm font-bold transition-all duration-500">
-                        <span>استكشفي المنتجات</span>
-                        <span aria-hidden="true">&#8592;</span>
+                    <div className="flex flex-col flex-grow p-3 sm:p-5 text-start">
+                      <h3 className="font-bold text-gray-900 text-sm sm:text-lg leading-snug group-hover:text-accent-600 transition-colors duration-300">
+                        {item.title}
+                      </h3>
+                      <p className="mt-1 text-xs sm:text-sm text-gray-500 leading-relaxed line-clamp-2">{item.description}</p>
+                      <span className="mt-auto pt-3 inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-accent-600">
+                        تسوقي الآن
+                        <ArrowLeft
+                          aria-hidden="true"
+                          className="w-4 h-4 transition-transform duration-300 group-hover:-translate-x-1 group-focus-visible:-translate-x-1"
+                        />
                       </span>
                     </div>
-                  </div>
-                </Link>
-              </div>
-            );
-          })}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       </div>
-     </div>
     </section>
   );
 }

@@ -1,113 +1,97 @@
-import { useState } from 'react';
-import ReviewCard from './ReviewCard';
-import AddReviewForm from './AddReviewForm';
+import { useEffect, useState } from 'react';
+import { PenLine } from 'lucide-react';
+import ReviewCard, { Stars } from './ReviewCard';
+import ReviewCardSkeleton from './ReviewCardSkeleton';
 import SectionHeading from '../ui/SectionHeading';
+import { getStoreReviews } from '../../services/reviews';
+import { isCancelled } from '../../lib/api';
+import AddReviewForm from './AddReviewForm';
 
-function sanitizeReview(reviewItem) {
-  if (!reviewItem || typeof reviewItem !== 'object') return null;
+// Real reviews only (services/reviews.js).
 
-  const safeName = String(reviewItem.name || 'عميل').trim().slice(0, 80) || 'عميل';
-  const safeRole = String(reviewItem.role || 'مشتري').trim().slice(0, 40) || 'مشتري';
-  const safeComment = String(reviewItem.comment || '').trim().slice(0, 500);
-  if (!safeComment) return null;
-
-  const parsedRating = Number(reviewItem.rating);
-  const safeRating = Number.isFinite(parsedRating)
-    ? Math.max(1, Math.min(5, Math.round(parsedRating)))
-    : 5;
-
-  const safeId =
-    reviewItem.id !== undefined && reviewItem.id !== null && String(reviewItem.id).trim() !== ''
-      ? reviewItem.id
-      : `rev-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-
-  return {
-    id: safeId,
-    name: safeName,
-    role: safeRole,
-    comment: safeComment,
-    rating: safeRating,
-  };
-}
-
-export default function TestimonialsSection() {
-  const [reviews, setReviews] = useState([
-    {
-      id: 1,
-      name: 'سارة أحمد',
-      role: 'مشتري',
-      comment: 'منتجات المكياج اصلية وثباتها عالي جداً التوصيل كان سريع والخدمة ممتازة',
-      rating: 5,
-    },
-    {
-      id: 2,
-      name: 'محمد خالد',
-      role: 'مشتري',
-      comment: 'طلب عطر جوتشي وكان رائع وثابت، شكراً لمتجر مكه على المصداقية.',
-      rating: 5,
-    },
-    {
-      id: 3,
-      name: 'منى محمود',
-      role: 'مشتري',
-      comment: 'الأسعار ممتازة وعروض العناية بالشعر فرقت معايا جداً أنصح به بشدة.',
-      rating: 4,
-    },
-  ]);
-  const [showAll, setShowAll] = useState(false);
-
-  const handleAddReview = (reviewItem) => {
-    const cleanReview = sanitizeReview(reviewItem);
-    if (!cleanReview) return;
-    setReviews((prev) => [cleanReview, ...prev]);
-  };
-
+export default function RateSection() {
+  const [data, setData] = useState({ summary: null, reviews: [] });
+  const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
 
-  const visibleReviews = showAll ? reviews : reviews.slice(0, 3);
+  useEffect(() => {
+    const controller = new AbortController();
+    getStoreReviews({ signal: controller.signal })
+      .then(setData)
+      .catch((err) => {
+        if (!isCancelled(err)) setData({ summary: null, reviews: [] });
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, []);
+
+  const handleAddReview = (review) => {
+    setData((prev) => {
+      const list = [review, ...prev.reviews];
+      const average = list.reduce((s, r) => s + r.rating, 0) / list.length;
+      return { summary: { average: Math.round(average * 10) / 10, count: list.length }, reviews: list };
+    });
+    setShowForm(true);
+  };
+
+  const { summary, reviews } = data;
+  const hasReviews = reviews.length > 0;
 
   return (
-    <section className="section bg-gradient-to-b from-brand-light to-brand-500">
-     <div className="container-page">
-      <div className="panel">
-        <SectionHeading
-          title="آراء عملائنا المميزين"
-          subtitle="نعتز بثقتكم ونسعى دائماً لتقديم أفضل تجربة تسوق مستحضرات تجميل وعطور."
-        />
+    <section aria-label="آراء عملائنا" className="section bg-gradient-to-b from-brand-light to-brand-500">
+      <div className="container-page">
+        <div className="panel">
+          <SectionHeading title="آراء عملائنا" subtitle="تجارب حقيقية من عملاء اشتروا مننا." />
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
-          {visibleReviews.map((review, index) => (
-            <ReviewCard key={review.id ?? `review-${index}`} review={review} />
-          ))}
-        </div>
-
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-          {reviews.length > 3 && (
-            <button
-              type="button"
-              onClick={() => setShowAll((prev) => !prev)}
-              className="btn btn-outline cursor-pointer"
-            >
-              {showAll ? 'إخفاء التعليقات' : 'عرض جميع التعليقات'}
-            </button>
+          {/* Overall rating, only when there are real reviews behind it */}
+          {summary && (
+            <div className="-mt-2 mb-8 flex flex-wrap items-center justify-center gap-3 text-center">
+              <span className="text-3xl font-extrabold text-gray-900">{summary.average}</span>
+              <Stars value={summary.average} size="w-5 h-5" />
+              <span className="text-sm text-gray-600">من {summary.count} تقييم</span>
+            </div>
           )}
-          <button
-            type="button"
-            onClick={() => setShowForm((prev) => !prev)}
-            aria-expanded={showForm}
-            className="btn btn-primary cursor-pointer"
-          >
-            {showForm ? 'إغلاق النموذج' : 'أضف تقييمك'}
-          </button>
-        </div>
 
-        {showForm && (
-          <div className="mt-8">
-            <AddReviewForm onAddReview={handleAddReview} />
-          </div>
-        )}
+          {loading ? (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6" aria-busy="true">
+              {[0, 1, 2].map((i) => (
+                <ReviewCardSkeleton key={i} />
+              ))}
+            </div>
+          ) : hasReviews ? (
+            <ul className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
+              {reviews.slice(0, 6).map((review) => (
+                <li key={review.id} className="flex">
+                  <ReviewCard review={review} />
+                </li>
+              ))}
+            </ul>
+          ) : null}
+
+          {/* With reviews: a button opens the form. With none yet: the form invites the first one. */}
+          {!loading && hasReviews && (
+            <div className="mt-8 flex justify-center">
+              <button
+                type="button"
+                onClick={() => setShowForm((v) => !v)}
+                aria-expanded={showForm}
+                aria-controls="review-form"
+                className="btn btn-primary cursor-pointer"
+              >
+                <PenLine className="w-4 h-4" aria-hidden="true" />
+                {showForm ? 'إغلاق' : 'اكتبي تقييمك'}
+              </button>
+            </div>
+          )}
+          {!loading && (showForm || !hasReviews) && (
+            <div id="review-form" className={hasReviews ? 'mt-8' : ''}>
+              <AddReviewForm onAddReview={handleAddReview} />
+            </div>
+          )}
+        </div>
       </div>
-     </div>
     </section>
   );
 }

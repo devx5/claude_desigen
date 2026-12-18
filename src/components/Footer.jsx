@@ -11,7 +11,7 @@ const countries = [
   { id: 'global', name: 'Global - English', flag: '🌐' }
 ];
   return (
-    <footer dir="rtl" className="bg-night text-slate-300 font-sans pt-6 pb-8 border-t border-slate-800/60 text-right" >
+    <footer dir="rtl" className="bg-night text-slate-300 font-sans pt-6 pb-8 text-right" >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" >
         
         {/* زر العودة للأعلى Back to Top */}
@@ -79,7 +79,7 @@ const countries = [
                 <li><a href="#" className="hover:text-accent-600 active:text-accent-600 transition-colors">خدمات التجميل</a></li>
              
                 <li><a href="#" className="hover:text-accent-600 active:text-accent-600 transition-colors">العروض المميزة</a></li>
-                <li><a href="#" className="hover:text-accent-600 active:text-accent-600 transition-colors">سوق المكافآت</a></li>
+                <li><Link to="/rewards" className="hover:text-accent-600 active:text-accent-600 transition-colors">برنامج المكافآت</Link></li>
                 <li><a href="#" className="hover:text-accent-600 active:text-accent-600 transition-colors">المفضلات</a></li>
              
               </ul>

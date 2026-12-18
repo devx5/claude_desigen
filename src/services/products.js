@@ -85,3 +85,11 @@ export async function getProduct(id, { signal } = {}) {
   const { data } = await api.get(`/products/${encodeURIComponent(id)}`, { signal });
   return normalizeProduct(data?.data ?? data);
 }
+
+/**
+ * Home page "best sellers". The ranking belongs to the backend (real sales), never the browser.
+ * Laravel: GET /api/v1/products?sort=best_selling&limit=8  (dummyjson ignores sort for now)
+ */
+export async function getBestSellers({ signal, limit = 8 } = {}) {
+  return getProducts({ signal, params: { sort: 'best_selling', limit } });
+}

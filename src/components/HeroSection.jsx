@@ -1,13 +1,12 @@
-import { useRef, useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Play, X, ArrowLeft } from 'lucide-react';
-import heroCutout from '../assets/img/New_folder/herocutout.webp';
+import { Play, X, ArrowLeft, ShieldCheck, Truck } from 'lucide-react';
+import HeroShowcase from './hero/HeroShowcase';
+import { STORE_SOCIAL } from '../lib/social';
+import { InstagramIcon, FacebookIcon, WhatsAppIcon } from './ui/SocialIcons';
 
 export default function HeroSection() {
-  const imageRef = useRef(null);
   const [isVideoOpen, setIsVideoOpen] = useState(false);
-  const [imageTilt, setImageTilt] = useState({ x: 0, y: 0, moveX: 0, moveY: 0 });
-  const [isImageHovered, setIsImageHovered] = useState(false);
 
   // Close the video with Escape
   useEffect(() => {
@@ -17,65 +16,34 @@ export default function HeroSection() {
     return () => window.removeEventListener('keydown', onKey);
   }, [isVideoOpen]);
 
-  const handleImageMouseMove = (e) => {
-    if (!imageRef.current) return;
-    const rect = imageRef.current.getBoundingClientRect();
-    const rx = (e.clientX - rect.left) / rect.width - 0.5;
-    const ry = (e.clientY - rect.top) / rect.height - 0.5;
-    setImageTilt({ x: -(ry * 12), y: rx * 12, moveX: rx * 8, moveY: ry * 8 });
-  };
-
-  const handleImageMouseLeave = () => {
-    setImageTilt({ x: 0, y: 0, moveX: 0, moveY: 0 });
-    setIsImageHovered(false);
-  };
-
   return (
     <section className="relative overflow-hidden bg-gradient-to-b from-brand-light to-brand-500">
-      {/*
-        Performance: the text and image are visible from the first paint (no opacity:0 start),
-        so the browser can count the hero as painted right away (LCP).
-        The animations are transform-only.
-      */}
-      <style>{`
-        @keyframes heroRise {
-          from { transform: translate3d(0, 24px, 0); }
-          to { transform: translate3d(0, 0, 0); }
-        }
-        @keyframes heroFloat {
-          0%, 100% { transform: translate3d(0, 0, 0); }
-          50% { transform: translate3d(0, -10px, 0); }
-        }
-        @keyframes heroRipple {
-          0% { transform: scale(1); opacity: 0.6; }
-          100% { transform: scale(1.7); opacity: 0; }
-        }
-        .hero-rise { animation: heroRise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
-        .hero-float { animation: heroFloat 4s ease-in-out 1s infinite; }
-        .hero-ripple {
-          position: absolute; inset: 0; border-radius: 9999px;
-          border: 2px solid rgb(255 255 255 / 0.7);
-          animation: heroRipple 2.4s ease-out infinite; pointer-events: none;
-        }
-        .hero-ripple--late { animation-delay: 0.8s; }
-      `}</style>
+      {/* Big blurred color fields for depth (decorative) */}
+      <div aria-hidden="true" className="pointer-events-none absolute -top-40 -left-40 w-[520px] h-[520px] rounded-full bg-white/40 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-48 right-[-10%] w-[560px] h-[560px] rounded-full bg-accent-300/20 blur-3xl" />
 
-      <div className="container-page grid grid-cols-1 lg:grid-cols-2 items-center gap-6 lg:gap-12 pt-8 pb-10 md:pt-12 md:pb-16 lg:min-h-[calc(100vh-80px)] lg:max-h-[860px]">
+      <div className="relative container-page grid grid-cols-1 lg:grid-cols-2 items-center gap-10 lg:gap-16 pt-10 pb-14 md:pt-14 md:pb-20 lg:min-h-[calc(100vh-80px)] lg:max-h-[880px]">
         {/* Text: first on mobile so the message and buttons are above the fold */}
-        <div className="hero-rise flex flex-col items-center lg:items-start text-center lg:text-start gap-5">
-          <span className="inline-block rounded-full bg-white/80 border border-white px-4 py-1 text-sm font-semibold text-brand-700">
-            منتجات أصلية • توصيل لكل المحافظات
+        <div className="flex flex-col items-center lg:items-start text-center lg:text-start">
+          <span className="hero-drop hero-badge relative inline-flex items-center gap-2 sm:gap-3 rounded-full bg-accent-600 px-4 sm:px-5 py-2 text-xs sm:text-sm font-extrabold text-white overflow-hidden">
+            <ShieldCheck aria-hidden="true" className="w-4 h-4" />
+            منتجات أصلية 100٪
+            <span aria-hidden="true" className="w-1 h-1 rounded-full bg-white/70" />
+            <Truck aria-hidden="true" className="w-4 h-4" />
+            توصيل لكل المحافظات
           </span>
 
-          <h1 className="text-display">جمالك يبدأ بعناية حقيقية</h1>
+          <h1 className="hero-drop text-display mt-6 md:mt-7" style={{ animationDelay: '0.15s' }}>
+            جمالك يبدأ <span className="text-accent-600">بعناية حقيقية</span>
+          </h1>
 
-          <p className="text-body !text-gray-600 md:!text-lg max-w-xl">
+          <p className="hero-lift text-body !text-gray-600 md:!text-lg !leading-[1.9] max-w-xl mt-4 md:mt-5" style={{ animationDelay: '0.35s' }}>
             منتجات عناية بالبشرة ومستحضرات تجميل مختارة بعناية، تجمع بين الجودة العالية والتركيبات اللطيفة
             لتمنحك تجربة يومية تعبّر عن هويتك بثقة.
           </p>
 
-          <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 sm:gap-5 pt-1">
-            <Link to="/all-products" className="btn btn-primary shadow-lg shadow-pink-600/20">
+          <div className="hero-lift flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-4 mt-8 md:mt-10" style={{ animationDelay: '0.5s' }}>
+            <Link to="/all-products" className="btn btn-primary shadow-lg shadow-accent-600/25">
               <span>تسوقي الآن</span>
               <ArrowLeft aria-hidden="true" className="w-4 h-4" />
             </Link>
@@ -87,40 +55,31 @@ export default function HeroSection() {
             >
               <span className="relative w-12 h-12 rounded-full bg-night group-hover:bg-brand-500 text-white flex items-center justify-center shadow-lg transition-colors duration-300">
                 <span className="hero-ripple" aria-hidden="true" />
-                <span className="hero-ripple hero-ripple--late" aria-hidden="true" />
                 <Play aria-hidden="true" className="w-4 h-4 fill-current relative z-10" />
               </span>
               <span>شاهد الفيديو التعريفي</span>
             </button>
           </div>
+
+          {/* Follow us on mobile (on bigger screens the chip floats over the image) */}
+          <div className="hero-lift md:hidden flex items-center gap-2.5 mt-7 text-xs font-bold text-gray-700" style={{ animationDelay: '0.6s' }}>
+            <span>تابعنا</span>
+            {[
+              [STORE_SOCIAL.instagram, 'إنستجرام', InstagramIcon, 'text-[#E4405F]'],
+              [STORE_SOCIAL.facebook, 'فيسبوك', FacebookIcon, 'text-[#1877F2]'],
+              [STORE_SOCIAL.whatsapp, 'واتساب', WhatsAppIcon, 'text-[#25D366]'],
+            ].map(([href, name, Icon, color]) => (
+              <a key={href} href={href} target="_blank" rel="noopener noreferrer" aria-label={name}
+                className="w-10 h-10 rounded-full bg-white/80 backdrop-blur border border-white shadow-sm flex items-center justify-center active:scale-90 transition">
+                <Icon className={`w-[18px] h-[18px] ${color}`} />
+              </a>
+            ))}
+          </div>
         </div>
 
-        {/* Product image: loaded with high priority because it is the largest thing on the first screen */}
-        <div className="flex items-center justify-center">
-          <div
-            onMouseEnter={() => setIsImageHovered(true)}
-            onMouseMove={handleImageMouseMove}
-            onMouseLeave={handleImageMouseLeave}
-            className="transition-transform duration-200 ease-out"
-            style={{
-              transform: isImageHovered
-                ? `perspective(950px) translate3d(${imageTilt.moveX}px, ${imageTilt.moveY}px, 0) rotateX(${imageTilt.x}deg) rotateY(${imageTilt.y}deg) scale(1.03)`
-                : undefined,
-            }}
-          >
-            <div className="hero-float" style={{ animationPlayState: isImageHovered ? 'paused' : 'running' }}>
-              <img
-                ref={imageRef}
-                src={heroCutout}
-                alt="جل الصبار للعناية بالبشرة"
-                width="768"
-                height="1024"
-                fetchPriority="high"
-                decoding="async"
-                className="w-auto h-auto max-h-[300px] sm:max-h-[420px] lg:max-h-[620px] object-contain select-none drop-shadow-2xl"
-              />
-            </div>
-          </div>
+        {/* Product image part */}
+        <div className="hero-slide" style={{ animationDelay: '0.25s' }}>
+          <HeroShowcase />
         </div>
       </div>
 
