@@ -7,7 +7,6 @@ import {
   Minus,
   Plus,
   ShoppingBag,
-  Heart,
   Truck,
   ShieldCheck,
   RotateCcw,
@@ -17,7 +16,9 @@ import { getSafeImageUrl } from '../../lib/safeImageUrl';
 import { getProduct } from '../../services/products';
 import { isCancelled } from '../../lib/api';
 import Seo from '../Seo';
+import WishlistButton from '../WishlistButton';
 import { formatPrice } from '../../lib/format';
+import { useCart, cartItemFromProduct } from '../../context/cartContextValue';
 
 
 const ProductDetails = () => {
@@ -26,7 +27,8 @@ const ProductDetails = () => {
   const [product, setProduct] = useState(null);
   const [selectedImage, setSelectedImage] = useState('');
   const [quantity, setQuantity] = useState(1);
-  const [isFavorite, setIsFavorite] = useState(false);
+  const [justAdded, setJustAdded] = useState(false);
+  const { addItem } = useCart();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -37,7 +39,6 @@ const ProductDetails = () => {
     setLoading(true);
     setError('');
     setQuantity(1);
-    setIsFavorite(false);
 
     if (!cleanId) {
       setProduct(null);
@@ -85,11 +86,11 @@ const ProductDetails = () => {
 
   const handleAddToCart = () => {
     if (!product) return;
-    const safeTitle = String(product.title || 'منتج').slice(0, 120);
-    alert(`تمت إضافة (${quantity}) من "${safeTitle}" إلى السلة 🛒`);
+    addItem(cartItemFromProduct(product), quantity);
+    setJustAdded(true);
+    window.setTimeout(() => setJustAdded(false), 2000);
   };
 
-  void isFavorite;
 
   if (loading) {
     return (
@@ -148,7 +149,7 @@ const ProductDetails = () => {
     return (
       <div className="max-w-7xl mx-auto px-4 py-16 text-center" dir="rtl">
         <p className="text-red-600 font-bold mb-4">{error || 'المنتج غير موجود'}</p>
-        <Link to="/all-products" className="text-sm font-bold text-accent-600 underline">
+        <Link to="/all-products" className="text-sm font-bold text-pink-600 underline">
           العودة إلى المنتجات
         </Link>
       </div>
@@ -212,11 +213,11 @@ const ProductDetails = () => {
       <script type="application/ld+json">{productJsonLd}</script>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-2 text-xs text-gray-500 pb-3">
-          <Link to="/" className="hover:text-accent-600">
+          <Link to="/" className="hover:text-pink-600">
             الرئيسية
           </Link>
           <span>/</span>
-          <Link to="/all-products" className="hover:text-accent-600">
+          <Link to="/all-products" className="hover:text-pink-600">
             المنتجات
           </Link>
           <span>/</span>
@@ -240,7 +241,7 @@ const ProductDetails = () => {
                     type="button"
                     onClick={handlePrevImage}
                     aria-label="الصورة السابقة"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 border border-gray-200 flex items-center justify-center text-gray-700 hover:text-accent-600 transition shadow-sm"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 border border-gray-200 flex items-center justify-center text-gray-700 hover:text-pink-600 transition shadow-sm"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>
@@ -249,7 +250,7 @@ const ProductDetails = () => {
                     type="button"
                     onClick={handleNextImage}
                     aria-label="الصورة التالية"
-                    className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 border border-gray-200 flex items-center justify-center text-gray-700 hover:text-accent-600 transition shadow-sm"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 border border-gray-200 flex items-center justify-center text-gray-700 hover:text-pink-600 transition shadow-sm"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
@@ -266,7 +267,7 @@ const ProductDetails = () => {
                     onClick={() => setSelectedImage(img)}
                     className={`w-20 h-20 flex-shrink-0 rounded-xl overflow-hidden border-2 transition bg-gray-50 ${
                       activeImage === img
-                        ? 'border-accent-600'
+                        ? 'border-pink-600'
                         : 'border-gray-200 opacity-75 hover:opacity-100'
                     }`}
                   >
@@ -284,12 +285,12 @@ const ProductDetails = () => {
           <div className="lg:col-span-6 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between gap-2 pb-15">
-                <span className="text-xs font-extrabold uppercase tracking-wider text-accent-600 bg-accent-50 px-3 py-2 rounded-full animate-pulse">
+                <span className="text-xs font-extrabold uppercase tracking-wider text-pink-600 bg-pink-50 px-3 py-2 rounded-full animate-pulse">
                   {String(product.brand || product.category || 'منتج')}
                 </span>
                 <span
                   className={`text-xs font-bold ${
-                    safeStock > 0 ? 'text-brand-600' : 'text-red-500'
+                    safeStock > 0 ? 'text-emerald-600' : 'text-red-500'
                   }`}
                 >
                   {safeStock > 0 ? `متوفر (${safeStock} قطعة)` : 'غير متوفر حالياً'}
@@ -309,7 +310,7 @@ const ProductDetails = () => {
               </div>
 
               <div className="flex items-baseline gap-3 border-b border-gray-100 pb-3">
-                <span className="text-3xl font-black text-accent-600 pl-2">
+                <span className="text-3xl font-black text-pink-600 pl-2">
                   {formatPrice(safePrice)}
                 </span>
                 {oldPrice && (
@@ -318,7 +319,7 @@ const ProductDetails = () => {
                   </span>
                 )}
                 {safeDiscount > 0 && (
-                  <span className="text-xs font-bold text-accent-600 bg-accent-50 px-2.5 py-1 rounded-full">
+                  <span className="text-xs font-bold text-pink-600 bg-pink-50 px-2.5 py-1 rounded-full">
                     وفر {Math.round(safeDiscount)}%
                   </span>
                 )}
@@ -359,44 +360,27 @@ const ProductDetails = () => {
                   type="button"
                   disabled={safeStock <= 0}
                   onClick={handleAddToCart}
-                  className="flex-1 min-w-[200px] bg-accent-600 hover:bg-accent-700 disabled:bg-gray-300 text-white font-bold py-3.5 px-6 rounded-xl transition flex items-center justify-center gap-2 shadow-sm cursor-pointer"
+                  className="flex-1 min-w-[200px] bg-pink-600 hover:bg-pink-700 disabled:bg-gray-300 text-white font-bold py-3.5 px-6 rounded-xl transition flex items-center justify-center gap-2 shadow-sm cursor-pointer"
                 >
                   <ShoppingBag className="w-5 h-5" />
-                  <span>إضافة إلى السلة</span>
+                  <span>{justAdded ? `تمت إضافة ${quantity} للسلة ✓` : 'إضافة إلى السلة'}</span>
                 </button>
 
-                <button
-                  type="button"
-                  aria-label="إضافة للمفضلة"
-                  onClick={() => setIsFavorite((prev) => !prev)}
-                  className={`group w-12 h-12 rounded-xl border flex items-center justify-center transition cursor-pointer ${
-                    isFavorite
-                      ? 'text-red-500 border-red-200 bg-red-50/60'
-                      : 'border-gray-200 text-gray-600 hover:text-red-500 hover:border-red-200'
-                  }`}
-                >
-                  <Heart
-                    className={`w-5 h-5 transition-colors ${
-                      isFavorite
-                        ? 'fill-red-500 text-red-500'
-                        : 'group-hover:fill-red-500'
-                    }`}
-                  />
-                </button>
+                <WishlistButton item={cartItemFromProduct(product)} variant="square" />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-6 border-t border-gray-100 text-xs text-gray-600">
               <div className="flex items-center gap-2 bg-gray-50 p-3 rounded-xl">
-                <Truck className="w-4 h-4 text-accent-600 flex-shrink-0" />
+                <Truck className="w-4 h-4 text-pink-600 flex-shrink-0" />
                 <span>توصيل سريع وآمن</span>
               </div>
               <div className="flex items-center gap-2 bg-gray-50 p-3 rounded-xl">
-                <ShieldCheck className="w-4 h-4 text-accent-600 flex-shrink-0" />
+                <ShieldCheck className="w-4 h-4 text-pink-600 flex-shrink-0" />
                 <span>منتجات أصلية 100%</span>
               </div>
               <div className="flex items-center gap-2 bg-gray-50 p-3 rounded-xl">
-                <RotateCcw className="w-4 h-4 text-accent-600 flex-shrink-0" />
+                <RotateCcw className="w-4 h-4 text-pink-600 flex-shrink-0" />
                 <span>إرجاع سهل وميسر</span>
               </div>
             </div>
@@ -406,7 +390,7 @@ const ProductDetails = () => {
         <div className="pt-3">
           <Link
             to="/all-products"
-            className="inline-flex items-center gap-2 text-xs font-bold text-gray-600 hover:text-accent-600"
+            className="inline-flex items-center gap-2 text-xs font-bold text-gray-600 hover:text-pink-600"
           >
             <ArrowRight className="w-4 h-4" />
             <span>العودة لتصفح المنتجات</span>

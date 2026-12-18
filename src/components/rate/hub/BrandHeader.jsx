@@ -7,17 +7,17 @@ export default function BrandHeader({ brandName, tagline }) {
 
   return (
     <div className="text-center space-y-2 pt-2">
-      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-accent-100/90 text-accent-800 text-xs font-bold">
+      <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-100/90 text-pink-800 text-xs font-bold">
         <Sparkles className="w-3.5 h-3.5" />
         <span>{safeBrandName}</span>
       </div>
 
-      <h1 className="text-xl sm:text-2xl font-black text-gray-900">
+      <h1 className="text-xl sm:text-2xl font-black text-stone-900">
         كيف كانت تجربتك معنا؟
       </h1>
 
       {safeTagline && (
-        <p className="text-xs sm:text-sm text-gray-600 max-w-md mx-auto leading-relaxed">
+        <p className="text-xs sm:text-sm text-stone-600 max-w-md mx-auto leading-relaxed">
           {safeTagline}
         </p>
       )}

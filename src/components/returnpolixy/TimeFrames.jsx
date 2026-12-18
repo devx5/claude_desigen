@@ -11,8 +11,8 @@ export default function TimeFrames() {
         </div>
       </div>
 
-      <div className="flex items-center gap-4 bg-purple-50 border border-purple-200 p-4 rounded-2xl">
-        <Clock className="w-10 h-10 text-purple-600 flex-shrink-0" />
+      <div className="flex items-center gap-4 bg-brand-50 border border-brand-200 p-4 rounded-2xl">
+        <Clock className="w-10 h-10 text-brand-600 flex-shrink-0" />
         <div>
           <h3 className="font-bold text-gray-800 text-sm md:text-base">بعد مرور 7 أيام</h3>
           <p className="text-xs md:text-sm text-gray-600">يعتبر الطلب مستلماً ومقبولاً بحالته، ولا يتم قبول أي طلب استبدال بعد انتهاء هذه المدة.</p>

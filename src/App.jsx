@@ -18,11 +18,16 @@ const CosmeticsGuidePage = lazy(() => import('./components/CosmeticsGuidePage.js
 const Login = lazy(() => import('./components/auth/LogIn.jsx'));
 const Register = lazy(() => import('./components/auth/regester.jsx'));
 const RatePage = lazy(() => import('./components/rate/hub/RatePage.jsx'));
+const CheckoutPage = lazy(() => import('./pages/CheckoutPage.jsx'));
+const OrderPage = lazy(() => import('./pages/OrderPage.jsx'));
+const TrackOrderPage = lazy(() => import('./pages/TrackOrderPage.jsx'));
+const WishlistPage = lazy(() => import('./pages/WishlistPage.jsx'));
+const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage.jsx'));
 
 function PageLoader() {
   return (
     <div className="min-h-[60vh] flex items-center justify-center" role="status" aria-live="polite">
-      <span className="w-10 h-10 rounded-full border-4 border-brand-200 border-t-accent-600 animate-spin" />
+      <span className="w-10 h-10 rounded-full border-4 border-brand-200 border-t-pink-600 animate-spin" />
       <span className="sr-only">جاري التحميل…</span>
     </div>
   );
@@ -47,12 +52,17 @@ function App() {
               <Route path="/" element={<HomePage />} />
               <Route path="/cosmetics_guide" element={<CosmeticsGuidePage />} />
               <Route path="/cart" element={<Cart />} />
+              <Route path="/wishlist" element={<WishlistPage />} />
+              <Route path="/checkout" element={<CheckoutPage />} />
+              <Route path="/order/:number" element={<OrderPage />} />
+              <Route path="/track-order" element={<TrackOrderPage />} />
               <Route path="/all-products" element={<AllProudcts />} />
               <Route path="/about" element={<AboutPage />} />
               <Route path="/returnpolicy" element={<ReturnPolicyPage />} />
               <Route path="/contact" element={<ContactPage />} />
               <Route path="/login" element={<Login />} />
               <Route path="/register" element={<Register />} />
+              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
               <Route path="/product/:id" element={<ProductDetails />} />
               <Route path="/rate" element={<RatePage />} />
               <Route path="*" element={<Navigate to="/" replace />} />

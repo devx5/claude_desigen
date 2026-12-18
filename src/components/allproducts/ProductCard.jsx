@@ -1,6 +1,9 @@
 import { useState, useEffect, useRef } from 'react';
 import { Star, ShoppingCart, Check } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import WishlistButton from '../WishlistButton';
+import { formatPrice } from '../../lib/format';
+import { cartItemFromProduct } from '../../context/cartContextValue';
 
 export default function ProductCard({ product, rating, isAdded, onRate, onAddToCart }) {
   const cardRef = useRef(null);
@@ -36,6 +39,8 @@ export default function ProductCard({ product, rating, isAdded, onRate, onAddToC
       }`}
     >
       <div>
+        <div className="relative">
+        <WishlistButton item={cartItemFromProduct(product)} />
         <Link
           to={`/product/${product.id}`}
           title="details"
@@ -51,6 +56,7 @@ export default function ProductCard({ product, rating, isAdded, onRate, onAddToC
             style={expanded ? undefined : { width: '100%', height: '200px', objectFit: 'cover' }}
           />
         </Link>
+        </div>
 
         <Link
           to={`/product/${product.id}`}
@@ -61,8 +67,8 @@ export default function ProductCard({ product, rating, isAdded, onRate, onAddToC
           <h3 className={`font-bold text-gray-800 mb-1 ${expanded ? 'text-xl sm:text-2xl' : 'text-base truncate'}`}>
             {product.title}
           </h3>
-          <p className={`text-accent-600 font-semibold ${expanded ? 'text-lg sm:text-xl mb-2' : 'mb-3'}`}>
-            ${product.price}
+          <p className={`text-pink-600 font-semibold ${expanded ? 'text-lg sm:text-xl mb-2' : 'mb-3'}`}>
+            {formatPrice(product.price)}
           </p>
         </Link>
       </div>
@@ -111,8 +117,8 @@ export default function ProductCard({ product, rating, isAdded, onRate, onAddToC
           }}
           className={`w-full mt-2 font-medium py-2.5 cursor-pointer px-4 rounded-xl transition-all duration-300 flex items-center justify-center gap-2 shadow-sm active:scale-95 ${
             isAdded
-              ? 'bg-brand-600 hover:bg-brand-700 active:bg-brand-800 text-white scale-105 shadow-brand-200'
-              : 'bg-accent-600 hover:bg-accent-700 active:bg-accent-800 text-white shadow-accent-100 hover:shadow-md'
+              ? 'bg-green-600 hover:bg-green-700 active:bg-green-800 text-white scale-105 shadow-green-200'
+              : 'bg-pink-600 hover:bg-pink-700 active:bg-pink-800 text-white shadow-pink-100 hover:shadow-md'
           }`}
         >
           {isAdded ? (
@@ -139,7 +145,7 @@ export default function ProductCard({ product, rating, isAdded, onRate, onAddToC
         aria-hidden="true"
         className={`fixed inset-0 z-30 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           isActiveExpanded
-            ? 'pointer-events-auto backdrop-blur-md bg-gray-950/35 opacity-100'
+            ? 'pointer-events-auto backdrop-blur-md bg-slate-950/35 opacity-100'
             : 'pointer-events-none opacity-0'
         }`}
       />
@@ -165,7 +171,7 @@ export default function ProductCard({ product, rating, isAdded, onRate, onAddToC
               type="button"
               onClick={() => setIsActiveExpanded(false)}
               aria-label="إغلاق"
-              className="absolute top-3 left-3 z-30 w-8 h-8 rounded-full bg-white/95 text-gray-900 hover:bg-white font-bold text-xs flex items-center justify-center shadow cursor-pointer"
+              className="absolute top-3 left-3 z-30 w-8 h-8 rounded-full bg-white/95 text-slate-900 hover:bg-white font-bold text-xs flex items-center justify-center shadow cursor-pointer"
             >
               ✕
             </button>

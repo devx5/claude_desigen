@@ -96,7 +96,7 @@ function MainDepartment() {
         aria-hidden="true"
         className={`fixed inset-0 z-30 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           isAnyActive
-            ? 'pointer-events-auto backdrop-blur-md bg-gray-950/35 opacity-100'
+            ? 'pointer-events-auto backdrop-blur-md bg-slate-950/35 opacity-100'
             : 'pointer-events-none opacity-0'
         }`}
       />
@@ -130,7 +130,7 @@ function MainDepartment() {
               type="button"
               onClick={() => setActiveCardId(null)}
               aria-label="إغلاق"
-              className="absolute top-4 left-4 z-30 w-9 h-9 rounded-full bg-white/90 text-gray-900 hover:bg-white font-bold text-sm flex items-center justify-center shadow cursor-pointer"
+              className="absolute top-4 left-4 z-30 w-9 h-9 rounded-full bg-white/90 text-slate-900 hover:bg-white font-bold text-sm flex items-center justify-center shadow cursor-pointer"
             >
               ✕
             </button>
@@ -142,7 +142,7 @@ function MainDepartment() {
 
               <Link
                 to={activeCategory.to}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-white text-[#1C1C1C] hover:bg-brand-500 hover:text-white text-xs sm:text-sm font-bold transition-all duration-300 shadow cursor-pointer"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-white text-night hover:bg-brand-500 hover:text-white text-xs sm:text-sm font-bold transition-all duration-300 shadow cursor-pointer"
               >
                 <span>&#8592;</span>
                 <span>استكشفي القسم</span>
@@ -152,7 +152,7 @@ function MainDepartment() {
         )}
       </div>
 
-      <section className="section relative">
+      <section className="section relative bg-gradient-to-b from-brand-light to-brand-500 ">
        <div className="container-page">
         <div
           className={`panel transition-all duration-300 ${
@@ -168,13 +168,13 @@ function MainDepartment() {
             <button
               type="button"
               onClick={() => handleScroll('left')}
-              className={`w-10 h-10 rounded-full bg-white border border-gray-200 shadow-md flex items-center justify-center text-gray-700 hover:bg-accent-600 active:bg-accent-600 hover:text-white active:text-white hover:border-accent-600 active:border-accent-600 transition-all duration-300 shrink-0 z-10 ${
+              className={`w-10 h-10 rounded-full bg-white border border-gray-200 shadow-md flex items-center justify-center text-gray-700 hover:bg-pink-600 active:bg-pink-600 hover:text-white active:text-white hover:border-pink-600 active:border-pink-600 transition-all duration-300 shrink-0 z-10 ${
                 isAtStart ? 'opacity-50 grayscale cursor-not-allowed text-gray-800' : ''
               }`}
               disabled={isAtStart}
               title="السابق"
             >
-              ←
+              →
             </button>
 
             <div className="flex-1 overflow-hidden py-2">
@@ -215,7 +215,7 @@ function MainDepartment() {
 
                       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent transition-opacity duration-300 group-hover:from-black/80" />
 
-                      <span className="relative z-10 font-bold text-white text-sm md:text-base text-center group-hover:text-accent-200 transition-colors">
+                      <span className="relative z-10 font-bold text-white text-sm md:text-base text-center group-hover:text-pink-200 transition-colors">
                         {safeName}
                       </span>
                     </div>
@@ -227,13 +227,13 @@ function MainDepartment() {
             <button
               type="button"
               onClick={() => handleScroll('right')}
-              className={`w-10 h-10 rounded-full bg-white border border-gray-200 shadow-md flex items-center justify-center text-gray-700 hover:bg-accent-600 active:bg-accent-600 hover:text-white active:text-white hover:border-accent-600 active:border-accent-600 transition-all duration-300 shrink-0 z-10 ${
+              className={`w-10 h-10 rounded-full bg-white border border-gray-200 shadow-md flex items-center justify-center text-gray-700 hover:bg-pink-600 active:bg-pink-600 hover:text-white active:text-white hover:border-pink-600 active:border-pink-600 transition-all duration-300 shrink-0 z-10 ${
                 isAtEnd ? 'opacity-50 grayscale cursor-not-allowed text-gray-800' : ''
               }`}
               disabled={isAtEnd}
               title="التالي"
             >
-              →
+              ←  
             </button>
           </div>
         </div>

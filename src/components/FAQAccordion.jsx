@@ -44,7 +44,7 @@ export default function FAQAccordion() {
   };
 
   return (
-    <section className="section">
+    <section className="section bg-gradient-to-b from-brand-light to-brand-500 ">
       <script type="application/ld+json">{faqJsonLd}</script>
       <div className="container-page">
         <div className="panel max-w-3xl mx-auto">
@@ -60,26 +60,26 @@ export default function FAQAccordion() {
               return (
                 <div
                   key={faq.id}
-                  className="bg-white border border-gray-200 rounded-2xl overflow-hidden transition-shadow duration-200 hover:shadow-sm"
+                  className="border border-slate-200 rounded-2xl overflow-hidden transition-all duration-200"
                 >
                   <button
                     type="button"
                     onClick={() => toggleFAQ(faq.id)}
                     aria-expanded={isOpen}
                     aria-controls={panelId}
-                    className="w-full text-start p-4 sm:p-5 flex items-center justify-between gap-4 font-bold text-ink text-base cursor-pointer"
+                    className="w-full text-start p-4 sm:p-5 bg-slate-50/50 hover:bg-slate-50 active:bg-slate-50 flex items-center justify-between gap-4 font-bold text-slate-800 text-base cursor-pointer"
                   >
                     <span>{faq.question}</span>
                     <ChevronDown
                       aria-hidden="true"
-                      className={`w-5 h-5 shrink-0 text-accent-600 transition-transform duration-300 ${
+                      className={`w-5 h-5 shrink-0 text-pink-600 transition-transform duration-300 ${
                         isOpen ? 'rotate-180' : 'rotate-0'
                       }`}
                     />
                   </button>
 
                   {isOpen && (
-                    <div id={panelId} className="px-4 sm:px-5 pb-5 text-body">
+                    <div id={panelId} className="p-4 sm:p-5 bg-white border-t border-slate-100 text-slate-600 text-sm sm:text-base leading-relaxed">
                       {faq.answer}
                     </div>
                   )}

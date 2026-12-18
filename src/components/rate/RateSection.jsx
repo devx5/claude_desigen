@@ -67,7 +67,7 @@ export default function TestimonialsSection() {
   const visibleReviews = showAll ? reviews : reviews.slice(0, 3);
 
   return (
-    <section className="section">
+    <section className="section bg-gradient-to-b from-brand-light to-brand-500">
      <div className="container-page">
       <div className="panel">
         <SectionHeading

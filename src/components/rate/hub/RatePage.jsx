@@ -118,7 +118,7 @@ export default function RatePage() {
   return (
     <div
       dir="rtl"
-      className="min-h-screen bg-gradient-to-b from-brand-light via-brand-500 to-night text-gray-900 flex flex-col justify-between"
+      className="min-h-screen bg-gradient-to-b from-brand-light via-brand-500 to-night text-stone-900 flex flex-col justify-between"
     >
       <TopToolbar
         copiedPageLink={copiedPageLink}
@@ -127,7 +127,7 @@ export default function RatePage() {
       />
 
       <main className="w-full max-w-xl mx-auto px-4 sm:py-8 flex-grow flex flex-col justify-center">
-        <div className="w-full bg-white/70 rounded-[2rem] border border-gray-200/80 shadow-xl shadow-gray-900/5 sm:p-8 space-y-6">
+        <div className="w-full bg-white/70 rounded-[2rem] border border-stone-200/80 shadow-xl shadow-stone-900/5 sm:p-8 space-y-6">
           <BrandHeader brandName={config.brandName} tagline={config.tagline} />
 
           <section aria-label="تقييم جوجل وكود الخصم" className="pt-5">

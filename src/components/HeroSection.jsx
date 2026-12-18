@@ -31,7 +31,7 @@ export default function HeroSection() {
   };
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-brand-light to-brand-50">
+    <section className="relative overflow-hidden bg-gradient-to-b from-brand-light to-brand-500">
       {/*
         Performance: the text and image are visible from the first paint (no opacity:0 start),
         so the browser can count the hero as painted right away (LCP).
@@ -75,7 +75,7 @@ export default function HeroSection() {
           </p>
 
           <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3 sm:gap-5 pt-1">
-            <Link to="/all-products" className="btn btn-primary shadow-lg shadow-accent-600/20">
+            <Link to="/all-products" className="btn btn-primary shadow-lg shadow-pink-600/20">
               <span>تسوقي الآن</span>
               <ArrowLeft aria-hidden="true" className="w-4 h-4" />
             </Link>
@@ -83,9 +83,9 @@ export default function HeroSection() {
             <button
               type="button"
               onClick={() => setIsVideoOpen(true)}
-              className="group inline-flex items-center gap-3 font-semibold text-ink cursor-pointer"
+              className="group inline-flex items-center gap-3 font-semibold text-gray-800 cursor-pointer"
             >
-              <span className="relative w-12 h-12 rounded-full bg-ink group-hover:bg-brand-500 text-white flex items-center justify-center shadow-lg transition-colors duration-300">
+              <span className="relative w-12 h-12 rounded-full bg-night group-hover:bg-brand-500 text-white flex items-center justify-center shadow-lg transition-colors duration-300">
                 <span className="hero-ripple" aria-hidden="true" />
                 <span className="hero-ripple hero-ripple--late" aria-hidden="true" />
                 <Play aria-hidden="true" className="w-4 h-4 fill-current relative z-10" />
@@ -138,7 +138,7 @@ export default function HeroSection() {
             className="bg-white rounded-2xl max-w-2xl w-full p-5 shadow-2xl space-y-4"
           >
             <div className="flex items-center justify-between border-b pb-3">
-              <h2 id="hero-video-title" className="text-lg font-bold text-ink">
+              <h2 id="hero-video-title" className="text-lg font-bold text-gray-900">
                 الفيديو التعريفي
               </h2>
               <button

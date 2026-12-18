@@ -10,7 +10,7 @@ const contactMethods = [
  icon: <Phone aria-hidden="true" className="w-8 h-8 md:w-10 md:h-10 text-[#25D366]" />,
  actionText: 'اتصل بنا',
  actionLink: 'tel:+201062773439',
- color: 'bg-brand-50 border-brand-100 text-brand-700',
+ color: 'bg-emerald-50 border-emerald-100 text-emerald-700',
  },
  {
  id: 1,
@@ -20,7 +20,7 @@ const contactMethods = [
  icon: <WhatsAppIcon className="text-[32px] md:text-[40px] text-[#25D366]" />,
  actionText: 'مراسلة عبر واتساب',
  actionLink: 'https://wa.me/201062773439',
- color: 'bg-brand-50 border-brand-100 text-brand-700',
+ color: 'bg-emerald-50 border-emerald-100 text-emerald-700',
  },
  {
  id: 3,
@@ -28,7 +28,7 @@ const contactMethods = [
  detail: 'المنصوره، مصر',
  subText: 'شارع الجيش، حي شرق',
  icon: <FacebookIcon className="text-[32px] md:text-[40px] text-[#1877F2]" />,
- actionText: 'عرض على الخريطة',
+ actionText: 'عرض صفحه فيسبوك',
  actionLink: '#',
  color: 'bg-brand-50 border-brand-100 text-brand-700',
  },
@@ -38,17 +38,17 @@ const contactMethods = [
  detail: 'المنصوره، مصر',
  subText: 'شارع الجيش، حي شرق',
  icon: <InstagramIcon className="text-[32px] md:text-[40px] text-[#E4405F]" />,
- actionText: 'عرض على الخريطة',
+ actionText: 'عرض صفحه انستجرام',
  actionLink: '#',
- color: 'bg-red-50 border-red-100 text-red-700',
+ color: 'bg-accent-50 border-accent-100 text-accent-700',
  },
  {
  id: 5,
  title: 'صفحه تيكتوك',
  detail: 'المنصوره، مصر',
  subText: 'شارع الجيش، حي شرق',
- icon:  <TikTokIcon className="text-[32px] md:text-[40px] text-ink" />,
- actionText: 'عرض على الخريطة',
+ icon:  <TikTokIcon className="text-[32px] md:text-[40px]" />,
+ actionText: 'عرض صفحه تيكتوك',
  actionLink: '#',
  color: 'bg-brand-50 border-brand-100 text-brand-700',
  },
@@ -60,7 +60,7 @@ const contactMethods = [
     icon: '📍',
     actionText: 'عرض على الخريطة',
     actionLink: '#',
-    color: 'bg-purple-50 border-purple-100 text-purple-700',
+    color: 'bg-accent-50 border-accent-100 text-accent-700',
   },
 ];
 
@@ -75,16 +75,16 @@ export default function ContactInfoCards() {
               className={`p-6 rounded-2xl border text-center transition-all duration-300 hover:-translate-y-1 active:-translate-y-1 ${item.color}`}
             >
               <div className="text-4xl mb-4">{item.icon}</div>
-              <h3 className="font-bold text-gray-800 text-lg mb-1">{item.title}</h3>
-              <p className="font-extrabold text-gray-900 text-base mb-1" dir="ltr">
+              <h3 className="font-bold text-slate-800 text-lg mb-1">{item.title}</h3>
+              <p className="font-extrabold text-slate-900 text-base mb-1" dir="ltr">
                 {item.detail}
               </p>
-              <p className="text-xs text-gray-500 pb-3">{item.subText}</p>
+              <p className="text-xs text-slate-500 pb-3">{item.subText}</p>
               <a
                 href={item.actionLink}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-block px-4 py-2 bg-white rounded-xl text-xs font-bold shadow-sm border border-gray-200 hover:bg-gray-50 active:bg-gray-100 transition"
+                className="inline-block px-4 py-2 bg-white rounded-xl text-xs font-bold shadow-sm border border-slate-200 hover:bg-slate-50 active:bg-slate-100 transition"
               >
                 {item.actionText}
               </a>

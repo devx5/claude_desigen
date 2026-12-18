@@ -95,7 +95,7 @@ function OffersSection() {
           {/* رابط صفحة كل العروض */}
           <Link 
             to="/offers" 
-            className="inline-flex items-center gap-2 text-accent-600 hover:text-accent-700 active:text-accent-700 font-semibold text-sm transition-colors group order-3 md:order-1"
+            className="inline-flex items-center gap-2 text-pink-600 hover:text-pink-700 active:text-pink-700 font-semibold text-sm transition-colors group order-3 md:order-1"
           >
             <span className="group-hover:-translate-x-1 group-active:-translate-x-1 transition-transform ">←</span>
             <span>عرض كل العروض</span>
@@ -120,11 +120,11 @@ function OffersSection() {
           {deals.map((item) => (
             <div 
               key={item.id}
-              className="bg-white/40 rounded-2xl border border-accent-100 hover:border-accent-300 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden group"
+              className="bg-white/40 rounded-2xl border border-pink-100 hover:border-pink-300 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden group"
             >
               {/* الصورة وشارة الخصم */}
               <div className="relative bg-gray-50 h-56 overflow-hidden flex items-center justify-center">
-                <span className="absolute top-3 right-3 bg-accent-600 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-md z-10 animate-pulse">
+                <span className="absolute top-3 right-3 bg-rose-600 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-md z-10 animate-pulse">
                   {item.discount}
                 </span>
                 <img loading="lazy" decoding="async" 
@@ -136,8 +136,8 @@ function OffersSection() {
 
               {/* التفاصيل السريعة */}
               <div className="p-5 flex flex-col flex-grow">
-                <span className="text-xs text-accent-600 font-medium mb-1">{item.category}</span>
-                <h3 className="font-bold text-gray-800 text-base line-clamp-1 group-hover:text-accent-600 transition-colors">
+                <span className="text-xs text-pink-600 font-medium mb-1">{item.category}</span>
+                <h3 className="font-bold text-gray-800 text-base line-clamp-1 group-hover:text-pink-600 transition-colors">
                   {item.title}
                 </h3>
 
@@ -145,21 +145,21 @@ function OffersSection() {
                 <div className="mt-3 mb-2">
                   <div className="flex justify-between text-xs text-gray-500 mb-1">
                     <span>حالة العرض:</span>
-                    <span className="text-accent-600 font-bold">{item.soldCount}</span>
+                    <span className="text-pink-600 font-bold">{item.soldCount}</span>
                   </div>
                   <div className="w-full bg-gray-100 rounded-full h-1.5">
-                    <div className="bg-accent-600 h-1.5 rounded-full w-3/4"></div>
+                    <div className="bg-pink-600 h-1.5 rounded-full w-3/4"></div>
                   </div>
                 </div>
 
                 {/* السعر والزر */}
                 <div className="mt-auto pt-4 border-t border-gray-100 flex items-center justify-between">
                   <div>
-                    <span className="text-accent-600 font-bold text-lg">{item.price}</span>
+                    <span className="text-pink-600 font-bold text-lg">{item.price}</span>
                     <span className="text-gray-400 text-xs line-through mr-2">{item.oldPrice}</span>
                   </div>
 
-                  <button className="bg-accent-600 hover:bg-accent-700 active:bg-accent-700 text-white px-4 py-2 rounded-xl text-sm font-semibold transition-colors duration-300 flex items-center gap-1.5  cursor-pointer">
+                  <button className="bg-pink-600 hover:bg-pink-700 active:bg-pink-700 text-white px-4 py-2 rounded-xl text-sm font-semibold transition-colors duration-300 flex items-center gap-1.5  cursor-pointer">
                     <span>احصل على العرض</span>
                     <span>🛒</span>
                   </button>

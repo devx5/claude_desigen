@@ -6,6 +6,18 @@ import shia from '../assets/img/best_seler_img/shia.webp';
 import { Link } from 'react-router-dom';
 import SectionHeading from './ui/SectionHeading';
 import { getSafeImageUrl } from '../lib/safeImageUrl';
+import { useCart } from '../context/cartContextValue';
+import WishlistButton from './WishlistButton';
+
+// Best sellers are local demo data for now, so they get their own cart key (bs-)
+const toCartItem = (p) => ({
+  key: `bs-${p.id}`,
+  productId: p.id,
+  title: p.title,
+  brand: p.category,
+  image: p.image,
+  price: p.price,
+});
 
 
 const products = [
@@ -73,6 +85,14 @@ function PestSeler() {
   const [imageTilt, setImageTilt] = useState({ x: 0, y: 0, moveX: 0, moveY: 0 });
   const [hoveredImageKey, setHoveredImageKey] = useState(null);
   const [activeProduct, setActiveProduct] = useState(null);
+  const [addedKey, setAddedKey] = useState(null);
+  const { addItem } = useCart();
+
+  const handleAdd = (p) => {
+    addItem(toCartItem(p));
+    setAddedKey(p.id);
+    window.setTimeout(() => setAddedKey((k) => (k === p.id ? null : k)), 1500);
+  };
 
   const checkScrollPosition = () => {
     if (scrollRef.current) {
@@ -137,7 +157,7 @@ function PestSeler() {
         aria-hidden="true"
         className={`fixed inset-0 z-30 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           isAnyActive
-            ? 'pointer-events-auto backdrop-blur-md bg-gray-950/35 opacity-100'
+            ? 'pointer-events-auto backdrop-blur-md bg-slate-950/35 opacity-100'
             : 'pointer-events-none opacity-0'
         }`}
       />
@@ -159,7 +179,7 @@ function PestSeler() {
               type="button"
               onClick={() => setActiveProduct(null)}
               aria-label="إغلاق"
-              className="absolute top-3 left-3 z-30 w-9 h-9 rounded-full bg-white/95 text-gray-900 hover:bg-accent-600 hover:text-white font-bold text-sm flex items-center justify-center shadow cursor-pointer transition-colors"
+              className="absolute top-3 left-3 z-30 w-9 h-9 rounded-full bg-white/95 text-slate-900 hover:bg-pink-600 hover:text-white font-bold text-sm flex items-center justify-center shadow cursor-pointer transition-colors"
             >
               ✕
             </button>
@@ -170,9 +190,10 @@ function PestSeler() {
               onMouseLeave={handleImageMouseLeave}
               className="relative md:w-1/2 h-48 md:h-full bg-gray-100 shrink-0 overflow-hidden"
             >
-              <span className="absolute top-3 right-3 bg-accent-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow z-10">
+              <span className="absolute top-3 right-3 bg-pink-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow z-10">
                 {activeProduct.badge}
               </span>
+              <WishlistButton item={toCartItem(activeProduct)} />
               {getSafeImageUrl(activeProduct.image, '') && (
                 <img decoding="async"
                   src={getSafeImageUrl(activeProduct.image, '')}
@@ -190,7 +211,7 @@ function PestSeler() {
 
             <div className="p-6 flex flex-col justify-between flex-grow text-right">
               <div>
-                <span className="text-xs font-semibold text-accent-600">
+                <span className="text-xs font-semibold text-pink-600">
                   {activeProduct.category}
                 </span>
                 <h3 className="text-xl sm:text-2xl font-extrabold text-gray-800 mt-1">
@@ -205,7 +226,7 @@ function PestSeler() {
 
               <div className="pt-4 border-t border-gray-100 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <span className="text-accent-600 font-bold text-lg sm:text-xl">
+                  <span className="text-pink-600 font-bold text-lg sm:text-xl">
                     {activeProduct.price}
                   </span>
                   {activeProduct.oldPrice && (
@@ -218,17 +239,18 @@ function PestSeler() {
                 <div className="flex items-center gap-2">
                   <Link
                     to={`/product/${activeProduct.id}`}
-                    className="px-4 py-2.5 rounded-xl border border-accent-200 text-accent-600 hover:bg-accent-50 text-xs sm:text-sm font-bold transition-colors"
+                    className="px-4 py-2.5 rounded-xl border border-pink-200 text-pink-600 hover:bg-pink-50 text-xs sm:text-sm font-bold transition-colors"
                   >
                     التفاصيل
                   </Link>
                   <button
                     type="button"
-                    className="bg-accent-600 hover:bg-accent-700 text-white px-4 py-2.5 rounded-xl transition-colors duration-300 cursor-pointer text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow"
+                    onClick={() => handleAdd(activeProduct)}
+                    className="bg-pink-600 hover:bg-pink-700 text-white px-4 py-2.5 rounded-xl transition-colors duration-300 cursor-pointer text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow"
                     title="إضافة للسلة"
                   >
-                    <span>🛒</span>
-                    <span>إضافة للسلة</span>
+                    <span>{addedKey === activeProduct.id ? '✓' : '🛒'}</span>
+                    <span>{addedKey === activeProduct.id ? 'تمت الإضافة' : 'إضافة للسلة'}</span>
                   </button>
                 </div>
               </div>
@@ -237,7 +259,7 @@ function PestSeler() {
         )}
       </div>
 
-      <section className="section relative">
+      <section className="section relative bg-gradient-to-b from-brand-500 to-brand-light">
         <div
           className={`container-page transition-all duration-300 ${
             isAnyActive ? 'blur-[4px] opacity-55' : 'blur-0 opacity-100'
@@ -251,7 +273,7 @@ function PestSeler() {
             action={
               <Link
                 to="/all-products"
-                className="inline-flex items-center gap-2 text-accent-600 hover:text-accent-700 active:text-accent-700 font-bold text-sm md:text-base transition-colors group"
+                className="inline-flex items-center gap-2 text-pink-600 hover:text-pink-700 active:text-pink-700 font-bold text-sm md:text-base transition-colors group"
               >
                 <span>عرض كل المنتجات</span>
                 <span className="group-hover:-translate-x-1 group-active:-translate-x-1 transition-transform">
@@ -268,11 +290,11 @@ function PestSeler() {
               disabled={!canScrollRight}
               className={`absolute right-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full shadow-md flex items-center justify-center transition-all ${
                 canScrollRight
-                  ? ' text-gray-700 hover:bg-accent-600 active:bg-accent-600 hover:text-white active:text-white cursor-pointer'
+                  ? ' text-gray-700 hover:bg-pink-600 active:bg-pink-600 hover:text-white active:text-white cursor-pointer'
                   : 'bg-gray-100 text-gray-300 cursor-not-allowed'
               }`}
             >
-              ❯
+              ❮
             </button>
 
             <button
@@ -281,11 +303,11 @@ function PestSeler() {
               disabled={!canScrollLeft}
               className={`absolute left-0 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full shadow-md flex items-center justify-center transition-all ${
                 canScrollLeft
-                  ? ' text-gray-700 hover:bg-accent-600 active:bg-accent-600 active:text-white hover:text-white cursor-pointer'
+                  ? ' text-gray-700 hover:bg-pink-600 active:bg-pink-600 active:text-white hover:text-white cursor-pointer'
                   : 'bg-gray-100 text-gray-300 cursor-not-allowed'
               }`}
             >
-              ❮
+             ❯    
             </button>
 
             <div
@@ -307,7 +329,7 @@ function PestSeler() {
                     data-product-card
                     dir="rtl"
                     onClick={() => setActiveProduct(product)}
-                    className="w-full sm:w-[calc(50%-12px)] md:w-[calc(33.333%-16px)] lg:w-[calc(25%-18px)] flex-shrink-0 bg-white rounded-2xl border border-gray-100 hover:border-accent-200 active:border-accent-200 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col overflow-hidden group text-right cursor-pointer"
+                    className="w-full sm:w-[calc(50%-12px)] md:w-[calc(33.333%-16px)] lg:w-[calc(25%-18px)] flex-shrink-0 bg-white rounded-2xl border border-gray-100 hover:border-pink-200 active:border-pink-200 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col overflow-hidden group text-right cursor-pointer"
                   >
                     <div
                       onMouseEnter={() => setHoveredImageKey(cardKey)}
@@ -315,7 +337,7 @@ function PestSeler() {
                       onMouseLeave={handleImageMouseLeave}
                       className="relative bg-gray-50 h-48 md:h-60 overflow-hidden flex items-center justify-center"
                     >
-                      <span className="absolute top-3 right-3 bg-accent-600 text-white text-xs font-bold px-2.5 py-1 rounded-full shadow-sm z-20 pointer-events-none animate-pulse">
+                      <span className="absolute top-3 right-3 bg-pink-600 text-white text-xs font-bold px-2.5 py-1 rounded-full shadow-sm z-20 pointer-events-none animate-pulse">
                         {product.badge}
                       </span>
                       <Link
@@ -324,6 +346,7 @@ function PestSeler() {
                         onClick={(e) => e.stopPropagation()}
                         className="absolute inset-0 z-20"
                       />
+                      <WishlistButton item={toCartItem(product)} className="z-30" />
                       {safeImg && (
                         <img
                           loading="lazy"
@@ -342,7 +365,7 @@ function PestSeler() {
 
                     <div className="p-4 flex flex-col flex-grow">
                       <span className="text-caption mb-1">{product.category}</span>
-                      <h3 className="text-card-title line-clamp-1 group-hover:text-accent-600 group-active:text-accent-600 transition-colors">
+                      <h3 className="text-card-title line-clamp-1 group-hover:text-pink-600 group-active:text-pink-600 transition-colors">
                         {safeTitle}
                       </h3>
 
@@ -353,7 +376,7 @@ function PestSeler() {
 
                       <div className="mt-auto pt-3 border-t border-gray-50 flex items-center justify-between">
                         <div>
-                          <span className="text-accent-600 font-bold text-base md:text-lg">
+                          <span className="text-pink-600 font-bold text-base md:text-lg">
                             {product.price}
                           </span>
                           {product.oldPrice && (
@@ -364,11 +387,15 @@ function PestSeler() {
                         </div>
                         <button
                           type="button"
-                          onClick={(e) => e.stopPropagation()}
-                          className="bg-accent-50 hover:bg-accent-600 active:bg-accent-600 text-accent-600 hover:text-white active:text-white p-2.5 rounded-xl transition-colors duration-300 cursor-pointer relative z-20"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleAdd(product);
+                          }}
+                          aria-label={`إضافة ${product.title} للسلة`}
+                          className="bg-pink-50 hover:bg-pink-600 active:bg-pink-600 text-pink-600 hover:text-white active:text-white p-2.5 rounded-xl transition-colors duration-300 cursor-pointer relative z-20"
                           title="إضافة للسلة"
                         >
-                          <span className="text-lg">🛒</span>
+                          <span className="text-lg">{addedKey === product.id ? '✓' : '🛒'}</span>
                         </button>
                       </div>
                     </div>

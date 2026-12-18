@@ -1,106 +1,141 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Smartphone, Mail, ShoppingBag } from 'lucide-react';
+import AuthLayout from './AuthLayout';
+import OtpStep from './OtpStep';
+import { Field, PasswordField, PhoneField, MethodTabs, SubmitButton, FormAlert, AuthUnavailable, PreviewBanner } from './AuthFields';
+import { useAuth } from '../../context/authContextValue';
+import { useAuthAction, AUTH_PREVIEW } from '../../hooks/useAuthAction';
+import { sendOtp, loginWithPhone, loginWithEmail } from '../../services/auth';
+import { normalizeEgyptPhone, normalizeEmail, phoneError, emailError, formatPhone } from '../../lib/authValidation';
+
+const METHODS = [
+  { value: 'phone', label: 'رقم الموبايل', icon: Smartphone },
+  { value: 'email', label: 'البريد الإلكتروني', icon: Mail },
+];
 
 export default function Login() {
-  const [formData, setFormData] = useState({
-    email: '',
-    password: '',
-  });
+  const { user, setUser } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { loading, error, setError, unavailable, run } = useAuthAction();
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+  const [method, setMethod] = useState('phone');
+  const [step, setStep] = useState('details');
+  const [channel, setChannel] = useState('whatsapp');
+  const [form, setForm] = useState({ phone: '', email: '', password: '' });
+  const [fieldErrors, setFieldErrors] = useState({});
+
+  // Only same-site paths, never a full URL from the address bar (open redirect)
+  const from = typeof location.state?.from === 'string' && location.state.from.startsWith('/') ? location.state.from : '/';
+  if (user) return <Navigate to={from} replace />;
+
+  const set = (k) => (e) => {
+    setForm((f) => ({ ...f, [k]: e.target.value }));
+    if (fieldErrors[k]) setFieldErrors((fe) => ({ ...fe, [k]: '' }));
   };
 
-  const handleSubmit = (e) => {
+  const done = (u) => {
+    setUser(u);
+    navigate(from, { replace: true });
+  };
+
+  const switchMethod = (m) => {
+    setMethod(m);
+    setStep('details');
+    setError('');
+    setFieldErrors({});
+  };
+
+  const phone = normalizeEgyptPhone(form.phone);
+
+  const requestCode = (via = 'whatsapp') =>
+    run(
+      async () => {
+        await sendOtp({ purpose: 'login', phone, channel: via });
+        setChannel(via);
+        setStep('code');
+      },
+      { context: 'phone', preview: () => { setChannel(via); setStep('code'); } }
+    );
+
+  const onPhoneSubmit = (e) => {
     e.preventDefault();
-    const payload = {
-      email: formData.email.trim().toLowerCase().slice(0, 120),
-      password: formData.password,
-    };
-    // هنا هيتم ربط الـ API الخاص بـ Laravel لاحقاً دون طباعة كلمة المرور في الـ Console
-    void payload;
+    const err = phoneError(form.phone);
+    if (err) return setFieldErrors({ phone: err });
+    requestCode('whatsapp');
   };
+
+  const onEmailSubmit = (e) => {
+    e.preventDefault();
+    const errs = { email: emailError(form.email), password: form.password ? '' : 'اكتب كلمة المرور.' };
+    setFieldErrors(errs);
+    if (errs.email || errs.password) return;
+    run(async () => done(await loginWithEmail(normalizeEmail(form.email), form.password)), { context: 'email' });
+  };
+
+  const footer = (
+    <>
+      <p>
+        أول مرة في مكه ستور؟{' '}
+        <Link to="/register" state={location.state} className="font-bold text-accent-600 hover:underline">
+          اعمل حساب جديد
+        </Link>
+      </p>
+      <Link to="/cart" className="inline-flex items-center gap-1.5 mt-3 text-xs font-bold text-gray-500 hover:text-gray-800">
+        <ShoppingBag className="w-4 h-4" aria-hidden="true" /> أو كمّل الشراء كزائر من غير حساب
+      </Link>
+    </>
+  );
 
   return (
-    <div className="flex items-center justify-center bg-gradient-to-b from-brand-light to-brand-500 px-4 py-12" dir="rtl">
-      <div className="max-w-md w-full bg-white/70 p-8 rounded-2xl shadow-xl border border-gray-100">
-        {/* رأس الصفحة والشعار */}
-        <div className="text-center pb-6">
-          <h2 className="mt-4 text-3xl font-extrabold text-gray-900">
-            مرحباً بك مجدداً!
-          </h2>
-          <p className="text-sm text-gray-500">
-            سجل دخولك للمتابعة إلى حسابك واستكشاف العروض
-          </p>
-        </div>
+    <AuthLayout
+      seoTitle="تسجيل الدخول"
+      title={step === 'code' ? 'اكتب كود التحقق' : 'أهلًا بيك تاني 👋'}
+      subtitle={step === 'code' ? 'خطوة واحدة وتدخل حسابك.' : 'سجّل دخولك عشان تتابع طلباتك والمفضلة بتاعتك.'}
+      footer={step === 'details' && footer}
+    >
+      {AUTH_PREVIEW && <PreviewBanner />}
+      {unavailable && <AuthUnavailable />}
 
-        {/* نموذج تسجيل الدخول */}
-        <form onSubmit={handleSubmit}>
-          <div>
-            {/* حقل البريد الإلكتروني */}
-            <div style={{ marginBottom: '1rem' }}>
-              <label className="block text-sm font-medium text-gray-700" style={{ marginBottom: '0.5rem' }}>
-                البريد الإلكتروني
-              </label>
-              <input
-                type="email"
-                name="email"
-                maxLength={120}
-                autoComplete="email"
-                required
-                value={formData.email}
-                onChange={handleChange}
-                className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-accent-600 focus:border-transparent outline-none transition text-right"
-                placeholder="name@example.com"
-              />
-            </div>
+      {step === 'code' ? (
+        <OtpStep
+          target={formatPhone(phone)}
+          channel={channel}
+          loading={loading}
+          error={error}
+          onBack={() => { setStep('details'); setError(''); }}
+          onResend={requestCode}
+          onSubmit={(code) => run(async () => done(await loginWithPhone(phone, code)), { context: 'phone' })}
+          submitLabel="تسجيل الدخول"
+        />
+      ) : (
+        <>
+          <MethodTabs value={method} onChange={switchMethod} options={METHODS} />
+          <FormAlert>{error}</FormAlert>
 
-            {/* حقل كلمة المرور */}
-            <div style={{ marginBottom: '1rem' }}>
-              <div className="flex items-center justify-between mb-1">
-                <label className="block text-sm font-medium text-gray-700" style={{ marginBottom: '0.5rem' }}>
-                  كلمة المرور
-                </label>
+          {method === 'phone' ? (
+            <form onSubmit={onPhoneSubmit} noValidate className="space-y-5">
+              <PhoneField label="رقم الموبايل" name="phone" value={form.phone} onChange={set('phone')} error={fieldErrors.phone} autoFocus
+                hint="هنبعتلك كود دخول على واتساب. مش محتاج كلمة مرور." />
+              <SubmitButton loading={loading}>ابعتلي الكود</SubmitButton>
+            </form>
+          ) : (
+            <form onSubmit={onEmailSubmit} noValidate className="space-y-5">
+              <Field label="البريد الإلكتروني" name="email" type="email" dir="ltr" autoComplete="email" maxLength={255}
+                placeholder="name@example.com" icon={Mail} value={form.email} onChange={set('email')} error={fieldErrors.email} autoFocus />
+              <div>
+                <PasswordField label="كلمة المرور" name="password" autoComplete="current-password" maxLength={72}
+                  value={form.password} onChange={set('password')} error={fieldErrors.password} />
+                <Link to="/forgot-password" className="inline-block mt-2 text-xs font-bold text-accent-600 hover:underline">
+                  نسيت كلمة المرور؟
+                </Link>
               </div>
-              <input
-                type="password"
-                name="password"
-                maxLength={128}
-                autoComplete="current-password"
-                required
-                value={formData.password}
-                onChange={handleChange}
-                className="w-full px-4 py-3 rounded-lg border border-gray-300 focus:ring-2 focus:ring-accent-600 focus:border-transparent outline-none transition text-right"
-                placeholder="••••••••"
-              />
-              <Link to="/forgot-password" className="text-xs text-gray-600 hover:underline" style={{ marginBottom: '0.5rem' }}>
-                نسيت كلمة المرور؟
-              </Link>
-            </div>
-          </div>
-
-          {/* زر تسجيل الدخول */}
-          <div style={{ marginTop: '1.5rem' }}>
-            <button
-              type="submit"
-              className="w-full py-3 px-4 bg-accent-500 hover:bg-accent-600 active:bg-accent-600 text-white font-semibold rounded-lg shadow-md transition duration-200 focus:outline-none focus:ring-2 focus:ring-accent-500 focus:ring-offset-2 cursor-pointer"
-            >
-              تسجيل الدخول
-            </button>
-          </div>
-
-          {/* رابط الانتقال لصفحة التسجيل */}
-          <div className="text-center" style={{ marginTop: '1.5rem' }}>
-            <p className="text-sm text-gray-600">
-              ليس لديك حساب حتى الآن؟{' '}
-              <Link to="/register" className="text-accent-600 font-medium hover:underline animate-pulse">
-                إنشاء حساب جديد
-              </Link>
-            </p>
-          </div>
-        </form>
-      </div>
-    </div>
+              <SubmitButton loading={loading}>تسجيل الدخول</SubmitButton>
+            </form>
+          )}
+        </>
+      )}
+    </AuthLayout>
   );
 }

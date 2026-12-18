@@ -12,8 +12,8 @@ export default function GoogleReviewCard({ googleReviewUrl, onReviewClick }) {
 
   return (
     <>
-      <div className="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-accent-50/80 border border-accent-200/70">
-        <span className="text-xs font-bold text-gray-700">اختر تقييمك المبدئي:</span>
+      <div className="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-pink-50/80 border border-pink-200/70">
+        <span className="text-xs font-bold text-stone-700">اختر تقييمك المبدئي:</span>
         <div className="flex items-center gap-1" dir="ltr">
           {[1, 2, 3, 4, 5].map((starValue) => (
             <button
@@ -29,7 +29,7 @@ export default function GoogleReviewCard({ googleReviewUrl, onReviewClick }) {
                 className={`w-4 h-4 ${
                   starValue <= displayedStars
                     ? 'fill-amber-500 text-amber-500'
-                    : 'text-gray-300'
+                    : 'text-stone-300'
                 }`}
               />
             </button>
@@ -43,7 +43,7 @@ export default function GoogleReviewCard({ googleReviewUrl, onReviewClick }) {
           target="_blank"
           rel="noopener noreferrer"
           onClick={onReviewClick}
-          className="group w-full flex items-center justify-between gap-3 sm:p-5 rounded-2xl bg-gradient-to-l from-accent-600 via-accent-500 to-accent-500 hover:from-accent-700 hover:to-accent-600 text-white shadow-lg shadow-amber-600/25 transition-all duration-200 active:scale-[0.99]"
+          className="group w-full flex items-center justify-between gap-3 sm:p-5 rounded-2xl bg-gradient-to-l from-pink-600 via-pink-500 to-pink-500 hover:from-pink-700 hover:to-pink-600 text-white shadow-lg shadow-amber-600/25 transition-all duration-200 active:scale-[0.99]"
         >
           <div className="flex items-center gap-3.5 text-right">
             <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center shrink-0 group-hover:scale-105 transition">

@@ -151,7 +151,7 @@ export default function ShopByConcern() {
       ref={sectionRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="section overflow-x-clip"
+      className="section overflow-x-clip bg-gradient-to-b from-brand-light to-brand-500"
     >
      <div className="container-page">
       <div className="panel">
@@ -213,7 +213,7 @@ export default function ShopByConcern() {
                     </p>
 
                     <div>
-                      <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white text-ink group-hover:bg-brand-500 group-hover:text-white text-sm font-bold transition-all duration-500">
+                      <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-white text-night group-hover:bg-brand-500 group-hover:text-white text-sm font-bold transition-all duration-500">
                         <span>استكشفي المنتجات</span>
                         <span aria-hidden="true">&#8592;</span>
                       </span>

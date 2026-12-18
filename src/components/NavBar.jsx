@@ -2,7 +2,10 @@ import { useState, useEffect, useRef, useContext } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import logo from '../assets/img/logo.webp';
 import { ProductsContext } from '../context/productsContextValue';
-import { Menu, X, ChevronDown, ChevronLeft, Search, ShoppingCart, User } from 'lucide-react';
+import { useCart } from '../context/cartContextValue';
+import { useWishlist } from '../context/wishlistContextValue';
+import { useAuth } from '../context/authContextValue';
+import { Menu, X, ChevronDown, ChevronLeft, Search, ShoppingCart, User, Heart } from 'lucide-react';
 
 export default function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -24,16 +27,20 @@ export default function Navbar() {
 
   // جلب المنتجات من الكونتكست
   const { products } = useContext(ProductsContext);
+  const { count: cartCount, subtotal: cartTotal } = useCart();
+  const { count: wishlistCount } = useWishlist();
+  const { user } = useAuth();
   const allProducts = Array.isArray(products) ? products : [];
 
+  // slug = categories.slug in the backend, so /all-products?category=... filters correctly
   const categories = [
-    'العناية بالشعر',
-    'العناية بالبشرة',
-    'العناية بالجسم',
-    'العناية الشخصية',
-    'المكياج والاكسسوارات',
-    'العناية بالأطفال',
-    'المستلزمات والمكملات',
+    { name: 'العناية بالشعر', slug: 'haircare' },
+    { name: 'العناية بالبشرة', slug: 'skincare' },
+    { name: 'العناية بالجسم', slug: 'bodycare' },
+    { name: 'العناية الشخصية', slug: 'personal-care' },
+    { name: 'المكياج والاكسسوارات', slug: 'makeup' },
+    { name: 'العناية بالأطفال', slug: 'baby-care' },
+    { name: 'المستلزمات والمكملات', slug: 'supplements' },
   ];
 
   // دالة البحث الذكي مع تقنية الـ Debounce
@@ -143,7 +150,7 @@ export default function Navbar() {
   }, [isMobileMenuOpen, isMobileSearchOpen]);
 
   const navLinkClass =
-    'relative py-1 hover:text-brand-600 transition-colors duration-300 after:content-[""] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-brand-600 after:scale-x-0 after:origin-right after:transition-transform after:duration-500 hover:after:scale-x-100 hover:after:origin-left';
+    'relative py-1 hover:text-accent-600 transition-colors duration-300 after:content-[""] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-accent-600 after:scale-x-0 after:origin-right after:transition-transform after:duration-500 hover:after:scale-x-100 hover:after:origin-left';
 
   return (
     <div
@@ -168,7 +175,7 @@ export default function Navbar() {
                 }}
                 aria-label={isMobileMenuOpen ? 'إغلاق القائمة' : 'فتح القائمة'}
                 aria-expanded={isMobileMenuOpen}
-                className="text-gray-800 hover:text-brand-600 p-2 transition-colors duration-300"
+                className="text-gray-800 hover:text-accent-600 p-2 transition-colors duration-300"
               >
                 {isMobileMenuOpen ? <X aria-hidden="true" className="w-6 h-6" /> : <Menu aria-hidden="true" className="w-6 h-6" />}
               </button>
@@ -178,7 +185,7 @@ export default function Navbar() {
             <div className="flex items-center">
               <Link
                 to="/"
-                className="text-2xl font-bold tracking-tight text-brand-900 flex items-center gap-1"
+                className="text-2xl font-bold tracking-tight text-brand-800 flex items-center gap-1"
               >
                 <span className="text-gray-800 mt-1">Store</span>
                 <img src={logo} className="h-15 w-13 rounded-md" alt="Mekkah Logo" />
@@ -199,7 +206,7 @@ export default function Navbar() {
 
               {/* قائمة الأقسام بحركة الدوران المنظوري 3D */}
               <div className="relative group cursor-pointer py-2">
-                <div className="flex items-center gap-1 hover:text-brand-600 transition-colors duration-300">
+                <div className="flex items-center gap-1 hover:text-accent-600 transition-colors duration-300">
                   <span>الأقسام</span>
                   <ChevronDown aria-hidden="true" className="w-4 h-4 transition-transform duration-300 group-hover:rotate-180" />
                 </div>
@@ -207,11 +214,11 @@ export default function Navbar() {
                 <div className="absolute top-full right-0 w-56 bg-white shadow-[0_10px_60px_rgba(0,0,0,0.08)] rounded-b-xl py-2 border border-gray-100 z-[999] opacity-0 invisible translate-y-1 [perspective:500px] [transform:rotateX(-20deg)] origin-top transition-all duration-300 ease-linear group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:[transform:rotateX(0deg)]">
                   {categories.map((category) => (
                     <Link
-                      key={category}
-                      to={`/all-products?category=${encodeURIComponent(category)}`}
-                      className="flex items-center justify-between px-4 py-2.5 text-sm text-gray-700 hover:bg-brand-50/70 hover:text-brand-600 hover:pr-5 transition-all duration-200 border-b last:border-b-0 border-gray-100/80"
+                      key={category.slug}
+                      to={`/all-products?category=${category.slug}`}
+                      className="flex items-center justify-between px-4 py-2.5 text-sm text-gray-700 hover:bg-accent-50/70 hover:text-accent-600 hover:pr-5 transition-all duration-200 border-b last:border-b-0 border-gray-100/80"
                     >
-                      <span>{category}</span>
+                      <span>{category.name}</span>
                       <ChevronLeft aria-hidden="true" className="w-3.5 h-3.5 opacity-60" />
                     </Link>
                   ))}
@@ -241,13 +248,13 @@ export default function Navbar() {
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   onFocus={() => searchTerm.trim() && setIsSearchOpen(true)}
-                  className="w-full bg-white/20 backdrop-blur-sm text-sm text-gray-800 rounded-full py-2 pr-4 pl-10 focus:outline-none focus:ring-2 focus:ring-brand-500 border border-white/50 transition"
+                  className="w-full bg-white/20 backdrop-blur-sm text-sm text-gray-800 rounded-full py-2 pr-4 pl-10 focus:outline-none focus:ring-2 focus:ring-accent-300 border border-white/50 transition"
                 />
                 <button
                   type="button"
                   onClick={() => searchTerm.trim() && setIsSearchOpen(true)}
                   aria-label="بحث"
-                  className="absolute left-3 top-2 text-brand-600 hover:text-brand-800 transition"
+                  className="absolute left-3 top-2 text-accent-600 hover:text-accent-800 transition"
                 >
                   <Search aria-hidden="true" className="w-4 h-4" />
                 </button>
@@ -266,7 +273,7 @@ export default function Navbar() {
                             setSearchTerm('');
                             navigate(`/product/${product.id}`);
                           }}
-                          className="flex items-center gap-3 p-2.5 hover:bg-brand-50 cursor-pointer transition"
+                          className="flex items-center gap-3 p-2.5 hover:bg-accent-50 cursor-pointer transition"
                         >
                           <img
                             src={product.thumbnail || product.image}
@@ -277,7 +284,7 @@ export default function Navbar() {
                             <h4 className="text-xs font-bold text-gray-800 line-clamp-1">
                               {product.title || product.name}
                             </h4>
-                            <span className="text-xs font-extrabold text-brand-600">
+                            <span className="text-xs font-extrabold text-accent-600">
                               ${product.price}
                             </span>
                           </div>
@@ -296,22 +303,48 @@ export default function Navbar() {
             {/* Right Action Icons */}
             <div className="flex items-center space-x-1 space-x-reverse">
               <Link
+                to="/wishlist"
+                aria-label={`المفضلة: ${wishlistCount} منتج`}
+                title="المفضلة"
+                className="relative text-gray-800 hover:text-accent-600 p-2 flex items-center justify-center rounded-full hover:bg-white/60 transition duration-300"
+              >
+                <Heart aria-hidden="true" className={`w-5 h-5 ${wishlistCount > 0 ? 'fill-accent-600 text-accent-600' : ''}`} />
+                {wishlistCount > 0 && (
+                  <span
+                    key={wishlistCount}
+                    className="absolute top-0.5 right-0.5 bg-accent-600 text-white text-[9px] min-w-4 h-4 px-0.5 rounded-full flex items-center justify-center font-bold animate-cart-pop"
+                  >
+                    {wishlistCount > 99 ? '99+' : wishlistCount}
+                  </span>
+                )}
+              </Link>
+
+              <Link
                 to="/cart"
+                aria-label={`سلة التسوق: ${cartCount} منتج`}
                 className="flex items-center gap-1 bg-white/20 backdrop-blur-sm border border-white/50 rounded-md px-2.5 py-1.5 cursor-pointer hover:bg-white transition duration-300"
               >
-                <span className="text-xs font-semibold text-gray-800">EGP 00.00</span>
-                <div className="relative bg-brand-600 text-white rounded p-1">
+                <span className="text-xs font-semibold text-gray-800 tabular-nums" dir="ltr">
+                  EGP {cartTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                </span>
+                <div className="relative bg-accent-600 text-white rounded p-1">
                   <ShoppingCart aria-hidden="true" className="w-4 h-4" />
-                  <span className="absolute -top-1 -right-1 bg-red-500 text-white text-[9px] w-4 h-4 rounded-full flex items-center justify-center font-bold">
-                    3
-                  </span>
+                  {cartCount > 0 && (
+                    <span
+                      key={cartCount}
+                      className="absolute -top-1 -right-1 bg-red-500 text-white text-[9px] min-w-4 h-4 px-0.5 rounded-full flex items-center justify-center font-bold animate-cart-pop"
+                    >
+                      {cartCount > 99 ? '99+' : cartCount}
+                    </span>
+                  )}
                 </div>
               </Link>
 
               <Link
-                to="/login"
-                aria-label="حسابي"
-                className="sm:flex text-gray-800 hover:text-brand-600 p-2 items-center justify-center rounded-full hover:bg-white/60 transition duration-300"
+                to={user ? '/track-order' : '/login'}
+                aria-label={user ? `حسابي: ${user.name || ''}` : 'تسجيل الدخول'}
+                title={user ? user.name : 'تسجيل الدخول'}
+                className="sm:flex text-gray-800 hover:text-accent-600 p-2 items-center justify-center rounded-full hover:bg-white/60 transition duration-300"
               >
                 <User aria-hidden="true" className="w-5 h-5" />
               </Link>
@@ -323,7 +356,7 @@ export default function Navbar() {
                   setIsMobileSearchOpen((prev) => !prev);
                 }}
                 aria-label="البحث"
-                className="xl:hidden text-gray-800 hover:text-brand-600 p-2 transition"
+                className="xl:hidden text-gray-800 hover:text-accent-600 p-2 transition"
               >
                 <Search aria-hidden="true" className="w-5 h-5" />
               </button>
@@ -343,13 +376,13 @@ export default function Navbar() {
                 placeholder="البحث عن المنتجات"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full bg-gray-100 text-base text-gray-800 rounded-full py-2 pr-4 pl-10 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                className="w-full bg-gray-100 text-base text-gray-800 rounded-full py-2 pr-4 pl-10 focus:outline-none focus:ring-2 focus:ring-accent-300"
               />
               <button
                 type="button"
                 onClick={() => searchTerm.trim() && setIsSearchOpen(true)}
                 aria-label="بحث"
-                  className="absolute left-3 top-1.5 text-brand-600"
+                  className="absolute left-3 top-1.5 text-accent-600"
               >
                 <Search aria-hidden="true" className="w-4 h-4" />
               </button>
@@ -368,7 +401,7 @@ export default function Navbar() {
                           setSearchTerm('');
                           navigate(`/product/${product.id}`);
                         }}
-                        className="flex items-center gap-3 p-2.5 hover:bg-brand-50 cursor-pointer"
+                        className="flex items-center gap-3 p-2.5 hover:bg-accent-50 cursor-pointer"
                       >
                         <img
                           src={product.thumbnail || product.image}
@@ -379,7 +412,7 @@ export default function Navbar() {
                           <h4 className="text-xs font-bold text-gray-800 line-clamp-1">
                             {product.title || product.name}
                           </h4>
-                          <span className="text-xs font-extrabold text-brand-600">
+                          <span className="text-xs font-extrabold text-accent-600">
                             ${product.price}
                           </span>
                         </div>
@@ -406,28 +439,28 @@ export default function Navbar() {
             <Link
               to="/"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-brand-600 hover:bg-gray-50 transition"
+              className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-accent-600 hover:bg-gray-50 transition"
             >
               الرئيسية
             </Link>
             <Link
               to="/companies"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-brand-600 hover:bg-gray-50 transition"
+              className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-accent-600 hover:bg-gray-50 transition"
             >
               قائمة الشركات
             </Link>
             <Link
               to="/all-products"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-brand-600 hover:bg-gray-50 transition"
+              className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-accent-600 hover:bg-gray-50 transition"
             >
               كل المنتجات
             </Link>
             <Link
               to="/about"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-brand-600 hover:bg-gray-50 transition"
+              className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-accent-600 hover:bg-gray-50 transition"
             >
               من نحن
             </Link>
@@ -435,7 +468,7 @@ export default function Navbar() {
             <div className="relative group cursor-pointer px-3 py-2 rounded-md hover:bg-gray-50">
               <div
                 onClick={() => setIsMobileSubmenuOpen((prev) => !prev)}
-                className="flex items-center justify-between text-base font-medium text-gray-700 hover:text-brand-600 transition"
+                className="flex items-center justify-between text-base font-medium text-gray-700 hover:text-accent-600 transition"
               >
                 <span>الأقسام</span>
                 <ChevronDown
@@ -448,19 +481,19 @@ export default function Navbar() {
               <div
                 className={`${
                   isMobileSubmenuOpen ? 'block' : 'hidden'
-                } group-hover:block mt-2 mr-3 pr-3 border-r-2 border-brand-100 bg-white rounded-md py-1 space-y-1`}
+                } group-hover:block mt-2 mr-3 pr-3 border-r-2 border-accent-100 bg-white rounded-md py-1 space-y-1`}
               >
                 {categories.map((category) => (
                   <Link
-                    key={category}
-                    to={`/all-products?category=${encodeURIComponent(category)}`}
+                    key={category.slug}
+                    to={`/all-products?category=${category.slug}`}
                     onClick={() => {
                       setIsMobileSubmenuOpen(false);
                       setIsMobileMenuOpen(false);
                     }}
-                    className="block px-3 py-1.5 rounded-md text-sm text-gray-700 hover:bg-gray-50 hover:text-brand-600 transition"
+                    className="block px-3 py-1.5 rounded-md text-sm text-gray-700 hover:bg-gray-50 hover:text-accent-600 transition"
                   >
-                    {category}
+                    {category.name}
                   </Link>
                 ))}
               </div>
@@ -469,14 +502,14 @@ export default function Navbar() {
             <Link
               to="/returnpolicy"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-brand-600 hover:bg-gray-50 transition"
+              className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-accent-600 hover:bg-gray-50 transition"
             >
               سياسة الاستبدال والاسترجاع
             </Link>
             <Link
               to="/contact"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-brand-600 hover:bg-gray-50 transition"
+              className="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-accent-600 hover:bg-gray-50 transition"
             >
               اتصل بنا
             </Link>

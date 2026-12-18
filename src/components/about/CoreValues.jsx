@@ -16,27 +16,27 @@ const values = [
     title: 'مكونات آمنة ونظيفة',
     description: 'نحرص على اختيار منتجات خالية من المواد القاسية والضارة لضمان صحة بشرتكِ وشعركِ.',
     icon: cleanProuduct,
-    bgCard: 'bg-brand-50/60',
-    borderColor: 'border-brand-100 hover:border-brand-300',
-    iconBg: 'bg-brand-100 text-brand-600',
+    bgCard: 'bg-accent-50/60',
+    borderColor: 'border-accent-100 hover:border-accent-300',
+    iconBg: 'bg-accent-100 text-accent-600',
   },
   {
     id: 3,
     title: 'استشارات متخصصة',
     description: 'فريقنا متواجد لمساعدتكِ في تحليل احتياج بشرتكِ واختيار الروتين الأنسب لكِ.',
     icon: specialTest,
-    bgCard: 'bg-amber-50/60',
-    borderColor: 'border-amber-100 hover:border-amber-300',
-    iconBg: 'bg-amber-100 text-amber-600',
+    bgCard: 'bg-brand-50/60',
+    borderColor: 'border-brand-100 hover:border-brand-300',
+    iconBg: 'bg-brand-100 text-brand-600',
   },
   {
     id: 4,
     title: 'شفافية وأمانة كاملة',
     description: 'نوضح كافة تفاصيل المكونات وطريقة الاستخدام بكل أمانة ووضوح قبل اتخاذ قرار الشراء.',
     icon: quality,
-    bgCard: 'bg-brand-50/60',
-    borderColor: 'border-brand-100 hover:border-brand-300',
-    iconBg: 'bg-brand-100 text-brand-600',
+    bgCard: 'bg-accent-50/60',
+    borderColor: 'border-accent-100 hover:border-accent-300',
+    iconBg: 'bg-accent-100 text-accent-600',
   },
 ];
 
@@ -46,13 +46,13 @@ export default function CoreValues() {
       <div className="container mx-auto px-4">
         {/* العنوان */}
         <div className="text-center max-w-xl mx-auto mb-12">
-          <span className="text-xs font-bold tracking-widest text-accent-600 uppercase">
+          <span className="text-xs font-bold tracking-widest text-pink-600 uppercase">
             مبادئنا
           </span>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-800 mt-1">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1">
             القيم التي نلتزم بها معكم
           </h2>
-          <p className="text-sm text-gray-500 pb-4">
+          <p className="text-sm text-slate-500 pb-4">
             الأعمدة الأساسية التي نعتمد عليها في اختيار كل منتج وتجربة نقدمها لكِ
           </p>
         </div>
@@ -69,10 +69,10 @@ export default function CoreValues() {
                 className={`w-10 h-10 rounded-2xl flex items-start justify-start text-2xl mb-5 shadow-sm `}
               />
              
-              <h3 className="font-bold text-gray-800 text-lg mb-2 text-right">
+              <h3 className="font-bold text-slate-800 text-lg mb-2 text-right">
                 {item.title}
               </h3>
-              <p className="text-xs sm:text-sm text-gray-600 leading-relaxed text-right">
+              <p className="text-xs sm:text-sm text-slate-600 leading-relaxed text-right">
                 {item.description}
               </p>
             </div>

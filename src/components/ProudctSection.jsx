@@ -5,7 +5,9 @@ import 'react-loading-skeleton/dist/skeleton.css';
 
 import { Star, ShoppingCart, Check, ArrowLeft } from 'lucide-react';
 import { ProductsContext } from '../context/productsContextValue';
+import { useCart, cartItemFromProduct } from '../context/cartContextValue';
 import SectionHeading from './ui/SectionHeading';
+import WishlistButton from './WishlistButton';
 import { formatPrice } from '../lib/format';
 
 // How many products the home page shows; the rest are on /all-products
@@ -15,6 +17,7 @@ import { getSafeImageUrl } from '../lib/safeImageUrl';
 
 const ProductsSection = () => {
   const { products, loading } = useContext(ProductsContext);
+  const { addItem } = useCart();
 
   const [ratings, setRatings] = useState({});
   const [addedItems, setAddedItems] = useState({});
@@ -41,6 +44,7 @@ const ProductsSection = () => {
   const handleAddToCart = (product) => {
     if (!product || product.id === undefined || product.id === null) return;
     const productId = product.id;
+    addItem(cartItemFromProduct(product));
 
     setAddedItems((prev) => ({ ...prev, [productId]: true }));
 
@@ -58,7 +62,7 @@ const ProductsSection = () => {
 
   if (loading) {
     return (
-      <section className="section" aria-busy="true">
+      <section className="section bg-gradient-to-b from-brand-light to-brand-500" aria-busy="true">
        <div className="container-page">
         <div className="panel">
         <SectionHeading title="منتجات التجميل والعناية" />
@@ -100,7 +104,7 @@ const ProductsSection = () => {
   }
 
   return (
-    <section className="section">
+    <section className="section bg-gradient-to-b from-brand-light to-brand-500">
      <div className="container-page">
       <div className="panel">
         <SectionHeading
@@ -130,10 +134,12 @@ const ProductsSection = () => {
                 key={productId ?? `product-sec-${index}`}
                 className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-md active:shadow-md transition-all duration-300 flex flex-col justify-between group"
               >
+                <div className="relative">
+                <WishlistButton item={cartItemFromProduct(product)} />
                 <Link
                   to={`/product/${safeIdParam}`}
                   title="details"
-                  className="overflow-hidden relative bg-gray-50 aspect-square"
+                  className="overflow-hidden relative bg-gray-50 aspect-square block"
                 >
                   {safeThumbnail && (
                     <img
@@ -147,6 +153,7 @@ const ProductsSection = () => {
                     />
                   )}
                 </Link>
+                </div>
 
                 <div className="p-3 sm:p-5 flex-1 flex flex-col justify-between">
                   <Link to={`/product/${safeIdParam}`} title="details" className="flex-1">
@@ -155,7 +162,7 @@ const ProductsSection = () => {
                   </Link>
 
                   <div className="flex items-center justify-between mt-2">
-                    <span className="font-extrabold text-accent-600 text-base sm:text-lg">
+                    <span className="font-extrabold text-pink-600 text-base sm:text-lg">
                       {formatPrice(safePrice)}
                     </span>
                   </div>
@@ -186,8 +193,8 @@ const ProductsSection = () => {
                     onClick={() => handleAddToCart(product)}
                     className={`btn w-full text-white text-sm sm:text-base ${
                       isAdded
-                        ? 'bg-brand-600 hover:bg-brand-700 active:bg-brand-700'
-                        : 'bg-accent-600 hover:bg-accent-700 active:bg-accent-700'
+                        ? 'bg-green-600 hover:bg-green-700 active:bg-green-700'
+                        : 'bg-pink-600 hover:bg-pink-700 active:bg-pink-700'
                     }`}
                   >
                     {isAdded ? (
@@ -209,7 +216,7 @@ const ProductsSection = () => {
         </div>
 
         <div className="mt-8 md:mt-10 text-center">
-          <Link to="/all-products" className="btn btn-outline">
+          <Link to="/all-products" className="btn bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-800 text-white shadow-md">
             <span>عرض كل المنتجات</span>
             <ArrowLeft aria-hidden="true" className="w-4 h-4" />
           </Link>
