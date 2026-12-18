@@ -66,7 +66,7 @@ const contactMethods = [
 
 export default function ContactInfoCards() {
   return (
-    <section className="py-12 bg-gradient-to-b from-brand-light to-brand-500">
+    <section className="py-12 bg-gradient-to-b from-brand-500 to-brand-light">
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto shadow-lg rounded-3xl p-6 bg-white/30 border border-gray-200">
           {contactMethods.map((item) => (

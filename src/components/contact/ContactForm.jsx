@@ -26,7 +26,7 @@ export default function ContactForm() {
   };
 
   return (
-    <section className="py-12 bg-gradient-to-b from-brand-500 to-night">
+    <section className="py-12 bg-gradient-to-b from-brand-light to-brand-500">
       <div className="container mx-auto px-4 max-w-2xl">
         <div className="bg-white/90 rounded-3xl p-8 shadow-sm border border-slate-100">
           <div className="text-center mb-8">

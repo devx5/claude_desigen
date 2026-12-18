@@ -7,7 +7,7 @@ const team = [
 
 export default function TeamSection() {
   return (
-    <section className="py-16 bg-gradient-to-b from-brand-light to-night  ">
+    <section className="py-16 bg-gradient-to-b from-brand-light to-brand-500">
       <div className="container mx-auto px-4">
         {/* Title */}
         <div className="text-center max-w-xl mx-auto mb-12">
