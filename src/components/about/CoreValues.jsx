@@ -13,8 +13,8 @@ const values = [
   },
   {
     id: 2,
-    title: 'مكونات آمنة ونظيفة',
-    description: 'نحرص على اختيار منتجات خالية من المواد القاسية والضارة لضمان صحة بشرتكِ وشعركِ.',
+    title: 'اختيار بعناية',
+    description: 'نختار منتجات مرخّصة من علامات معروفة، ومكوناتها مكتوبة بوضوح لتختاري ما يناسبكِ.',
     icon: cleanProuduct,
     bgCard: 'bg-accent-50/60',
     borderColor: 'border-accent-100 hover:border-accent-300',
@@ -22,8 +22,8 @@ const values = [
   },
   {
     id: 3,
-    title: 'استشارات متخصصة',
-    description: 'فريقنا متواجد لمساعدتكِ في تحليل احتياج بشرتكِ واختيار الروتين الأنسب لكِ.',
+    title: 'مساعدة في الاختيار',
+    description: 'فريقنا يرد على أسئلتكِ عبر واتساب، واختبار البشرة يساعدكِ على معرفة الروتين المناسب لكِ.',
     icon: specialTest,
     bgCard: 'bg-brand-50/60',
     borderColor: 'border-brand-100 hover:border-brand-300',
@@ -46,13 +46,13 @@ export default function CoreValues() {
       <div className="container mx-auto px-4">
         {/* العنوان */}
         <div className="text-center max-w-xl mx-auto mb-12">
-          <span className="text-xs font-bold tracking-widest text-pink-600 uppercase">
+          <span className="block text-xs font-bold tracking-widest text-pink-600 uppercase">
             مبادئنا
           </span>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1">
+          <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-3">
             القيم التي نلتزم بها معكم
           </h2>
-          <p className="text-sm text-slate-500 pb-4">
+          <p className="text-sm text-slate-500 mt-3">
             الأعمدة الأساسية التي نعتمد عليها في اختيار كل منتج وتجربة نقدمها لكِ
           </p>
         </div>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CartContext, MAX_QTY } from './cartContextValue';
+import { track, toAnalyticsItem } from '../lib/analytics';
 
 /**
  * Shopping cart for the whole site, saved in localStorage so it survives a refresh
@@ -27,6 +28,8 @@ function toLine(raw, quantity = 1) {
   return {
     key: String(raw.key).slice(0, 80),
     productId: raw.productId ?? null,
+    variantId: raw.variantId ?? null,
+    variantLabel: String(raw.variantLabel ?? '').slice(0, 80),
     title: String(raw.title ?? 'منتج').slice(0, 160),
     brand: String(raw.brand ?? '').slice(0, 60),
     image: typeof raw.image === 'string' ? raw.image.slice(0, 500) : '',
@@ -76,6 +79,7 @@ export function CartProvider({ children }) {
   const addItem = useCallback((product, quantity = 1) => {
     const line = toLine(product, quantity);
     if (!line) return;
+    track('add_to_cart', { items: [toAnalyticsItem(line, line.quantity)] });
     setItems((prev) => {
       const existing = prev.find((i) => i.key === line.key);
       if (existing) {

@@ -68,6 +68,9 @@ export async function fetchMe() {
   }
 }
 
+/** Signs the customer out on every device (Laravel: POST v1/auth/logout-all, already in routes/api.php) */
+export const logoutAll = () => post("logout-all", {});
+
 export async function logout() {
   if (!AUTH_READY) return;
   await post('logout', {});

@@ -5,6 +5,7 @@ import SectionHeading from './ui/SectionHeading';
 import WishlistButton from './WishlistButton';
 import { useCart, cartItemFromProduct } from '../context/cartContextValue';
 import { getBestSellers } from '../services/products';
+import { useInView } from '../hooks/useInView';
 import { isCancelled } from '../lib/api';
 import { formatPrice } from '../lib/format';
 import { categoryName } from '../lib/catalog';
@@ -65,8 +66,11 @@ function PestSeler() {
   const [activeProduct, setActiveProduct] = useState(null);
   const [addedId, setAddedId] = useState(null);
   const { addItem } = useCart();
+  const [sectionRef, inView] = useInView();
 
+  // Ask the server only when the visitor scrolls near this section
   useEffect(() => {
+    if (!inView) return undefined;
     const controller = new AbortController();
     getBestSellers({ signal: controller.signal })
       .then(setProducts)
@@ -77,7 +81,7 @@ function PestSeler() {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, []);
+  }, [inView]);
 
   const handleAdd = (p) => {
     addItem(cartItemFromProduct(p));
@@ -250,7 +254,7 @@ function PestSeler() {
         )}
       </div>
 
-      <section className="section relative bg-gradient-to-b from-brand-500 to-brand-light">
+      <section ref={sectionRef} className="section relative bg-gradient-to-b from-brand-500 to-brand-light">
         <div className={`container-page transition-all duration-300 ${isAnyActive ? 'blur-[4px] opacity-55' : 'blur-0 opacity-100'}`}>
           <div className="panel">
             <SectionHeading

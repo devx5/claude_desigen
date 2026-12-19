@@ -8,6 +8,7 @@ import { useAuth } from '../../context/authContextValue';
 import { useAuthAction, AUTH_PREVIEW } from '../../hooks/useAuthAction';
 import { sendOtp, loginWithPhone, loginWithEmail } from '../../services/auth';
 import { normalizeEgyptPhone, normalizeEmail, phoneError, emailError, formatPhone } from '../../lib/authValidation';
+import { track } from '../../lib/analytics';
 
 const METHODS = [
   { value: 'phone', label: 'رقم الموبايل', icon: Smartphone },
@@ -36,6 +37,7 @@ export default function Login() {
   };
 
   const done = (u) => {
+    track('login', { method });
     setUser(u);
     navigate(from, { replace: true });
   };

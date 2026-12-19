@@ -9,17 +9,62 @@ import { useCart, cartItemFromProduct } from '../context/cartContextValue';
 import SectionHeading from './ui/SectionHeading';
 import WishlistButton from './WishlistButton';
 import { formatPrice } from '../lib/format';
+import { getProductsPage, PAGED_CATALOG_READY } from '../services/products';
+import { isCancelled } from '../lib/api';
 
 // How many products the home page shows; the rest are on /all-products
 const HOME_PRODUCTS_LIMIT = 8;
 import { getSafeImageUrl } from '../lib/safeImageUrl';
+import { useMyRating } from '../hooks/useMyRating';
+
+// Her stars for one product: shows her saved rating (or the product average until she rates), and saves on click
+function CardStars({ product }) {
+  const { myRating, rate } = useMyRating(product.id);
+  const shown = myRating || Math.max(0, Math.min(5, Math.round(Number(product.rating) || 0)));
+  return (
+    <div
+      className="px-3 sm:px-5 pb-3 flex items-center justify-start gap-0.5"
+      role="group"
+      aria-label={myRating ? `تقييمك ${myRating} من 5` : `التقييم ${shown} من 5`}
+    >
+      {[1, 2, 3, 4, 5].map((star) => (
+        <button
+          key={star}
+          type="button"
+          onClick={() => rate(star)}
+          aria-label={`تقييم ${star} من 5`}
+          aria-pressed={star === myRating}
+          className="p-0.5 transition-transform hover:scale-125 active:scale-125 duration-150 cursor-pointer"
+        >
+          <Star
+            aria-hidden="true"
+            className={`w-4 h-4 sm:w-5 sm:h-5 ${star <= shown ? 'fill-amber-400 text-amber-400' : 'text-gray-300'}`}
+          />
+        </button>
+      ))}
+    </div>
+  );
+}
 
 
 const ProductsSection = () => {
-  const { products, loading } = useContext(ProductsContext);
+  const { products: listProducts, loading: listLoading } = useContext(ProductsContext);
+  // Paged catalog (off until the backend is ready): fetch only the products this section shows
+  const [paged, setPaged] = useState({ items: [], loading: PAGED_CATALOG_READY });
+  useEffect(() => {
+    if (!PAGED_CATALOG_READY) return undefined;
+    const controller = new AbortController();
+    getProductsPage({ filters: {}, perPage: HOME_PRODUCTS_LIMIT, signal: controller.signal })
+      .then((res) => setPaged({ items: res.items, loading: false }))
+      .catch((err) => {
+        if (!isCancelled(err)) setPaged({ items: [], loading: false });
+      });
+    return () => controller.abort();
+  }, []);
+  const products = PAGED_CATALOG_READY ? paged.items : listProducts;
+  const loading = PAGED_CATALOG_READY ? paged.loading : listLoading;
   const { addItem } = useCart();
 
-  const [ratings, setRatings] = useState({});
   const [addedItems, setAddedItems] = useState({});
   const timersRef = useRef({});
 
@@ -31,15 +76,6 @@ const ProductsSection = () => {
       });
     };
   }, []);
-
-  const handleRate = (productId, newRating) => {
-    if (productId === undefined || productId === null) return;
-    const safeRating = Math.max(0, Math.min(5, Number(newRating) || 0));
-    setRatings((prev) => ({
-      ...prev,
-      [productId]: safeRating,
-    }));
-  };
 
   const handleAddToCart = (product) => {
     if (!product || product.id === undefined || product.id === null) return;
@@ -118,11 +154,6 @@ const ProductsSection = () => {
 
             const productId = product.id;
             const safeIdParam = encodeURIComponent(String(productId ?? index));
-            const rawRating =
-              ratings[productId] !== undefined
-                ? ratings[productId]
-                : Math.round(Number(product.rating) || 0);
-            const currentRating = Math.max(0, Math.min(5, Number(rawRating) || 0));
             const safeTitle = String(product.title || 'منتج');
             const safeDescription = String(product.description || '');
             const safePrice = Math.max(0, Number(product.price) || 0);
@@ -168,24 +199,7 @@ const ProductsSection = () => {
                   </div>
                 </div>
 
-                <div className="px-3 sm:px-5 pb-3 flex items-center justify-start gap-0.5" aria-label={`التقييم ${currentRating} من 5`}>
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <button
-                      key={star}
-                      type="button"
-                      onClick={() => handleRate(productId, star)}
-                      aria-label={`تقييم ${star} من 5`}
-                      className="p-0.5 transition-transform hover:scale-125 active:scale-125 duration-150 cursor-pointer"
-                    >
-                      <Star
-                        aria-hidden="true"
-                        className={`w-4 h-4 sm:w-5 sm:h-5 ${
-                          star <= currentRating ? 'fill-amber-400 text-amber-400' : 'text-gray-300'
-                        }`}
-                      />
-                    </button>
-                  ))}
-                </div>
+                <CardStars product={product} />
 
                 <div className="p-3 sm:p-5 pt-0">
                   <button

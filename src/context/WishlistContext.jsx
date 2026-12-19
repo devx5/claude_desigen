@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { WishlistContext } from './wishlistContextValue';
+import { track, toAnalyticsItem } from '../lib/analytics';
 
 /**
  * Wishlist (المفضلة), saved on this device and synced between open tabs.
@@ -45,6 +46,10 @@ function load() {
 
 export function WishlistProvider({ children }) {
   const [items, setItems] = useState(load);
+  const itemsRef = useRef(items);
+  useEffect(() => {
+    itemsRef.current = items;
+  }, [items]);
 
   useEffect(() => {
     try {
@@ -67,6 +72,7 @@ export function WishlistProvider({ children }) {
   const toggle = useCallback((raw) => {
     const item = toItem({ ...raw, addedAt: Date.now() });
     if (!item) return;
+    if (!itemsRef.current.some((i) => i.key === item.key)) track('add_to_wishlist', { items: [toAnalyticsItem(item, 1)] });
     setItems((prev) => {
       if (prev.some((i) => i.key === item.key)) return prev.filter((i) => i.key !== item.key);
       return [item, ...prev].slice(0, MAX_ITEMS); // newest first

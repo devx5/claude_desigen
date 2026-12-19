@@ -1,10 +1,14 @@
-import { useState, useEffect, useRef, useContext } from 'react';
+import { useState, useEffect, useRef, useContext, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import logo from '../assets/img/logo.webp';
 import { ProductsContext } from '../context/productsContextValue';
+import { PAGED_CATALOG_READY, searchProducts } from '../services/products';
+import { isCancelled } from '../lib/api';
 import { useCart } from '../context/cartContextValue';
 import { useWishlist } from '../context/wishlistContextValue';
 import { useAuth } from '../context/authContextValue';
+import { formatPrice } from '../lib/format';
+import { useDebouncedValue } from '../hooks/useDebouncedValue';
 import { Menu, X, ChevronDown, ChevronLeft, Search, ShoppingCart, User, Heart } from 'lucide-react';
 
 export default function Navbar() {
@@ -21,7 +25,6 @@ export default function Navbar() {
 
   // --- حالات البحث الذكي ---
   const [searchTerm, setSearchTerm] = useState('');
-  const [searchResults, setSearchResults] = useState([]);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const navigate = useNavigate();
 
@@ -30,7 +33,7 @@ export default function Navbar() {
   const { count: cartCount, subtotal: cartTotal } = useCart();
   const { count: wishlistCount } = useWishlist();
   const { user } = useAuth();
-  const allProducts = Array.isArray(products) ? products : [];
+  const allProducts = useMemo(() => (Array.isArray(products) ? products : []), [products]);
 
   // slug = categories.slug in the backend, so /all-products?category=... filters correctly
   const categories = [
@@ -43,39 +46,52 @@ export default function Navbar() {
     { name: 'المستلزمات والمكملات', slug: 'supplements' },
   ];
 
-  // دالة البحث الذكي مع تقنية الـ Debounce
+  // Search as you type. Nothing is searched until typing stops for 350 ms, and the server
+  // version (services/products searchProducts) caches answers and cancels the old request,
+  // so thousands of visitors typing don't turn into thousands of requests per second.
+  const SEARCH_LIMIT = 8;
+  const typedTerm = searchTerm.trim();
+  const debouncedTerm = useDebouncedValue(typedTerm, 350);
+
+  // All products already in the browser (until the paged catalog is on): filter here, no request
+  const localResults = useMemo(() => {
+    if (PAGED_CATALOG_READY || !debouncedTerm) return [];
+    const query = debouncedTerm.toLowerCase();
+    const titleOf = (p) => String(p?.title || p?.name || '').toLowerCase();
+    return allProducts
+      .filter((p) => titleOf(p).includes(query))
+      .sort((a, b) => Number(titleOf(b).startsWith(query)) - Number(titleOf(a).startsWith(query)));
+  }, [debouncedTerm, allProducts]);
+
+  // Paged catalog: ask the server, from 2 letters
+  const [remote, setRemote] = useState({ q: '', items: [] });
   useEffect(() => {
-    if (searchTerm.trim() === '') {
-      setSearchResults([]);
-      setIsSearchOpen(false);
-      return;
-    }
-
-    const delayDebounceFn = setTimeout(() => {
-      const query = searchTerm.toLowerCase();
-
-      const matched = allProducts.filter((p) => {
-        const title = p?.title || p?.name || '';
-        return String(title).toLowerCase().includes(query);
+    if (!PAGED_CATALOG_READY || debouncedTerm.length < 2) return undefined;
+    const controller = new AbortController();
+    searchProducts(debouncedTerm, { signal: controller.signal, limit: SEARCH_LIMIT })
+      .then((items) => setRemote({ q: debouncedTerm, items }))
+      .catch((err) => {
+        if (!isCancelled(err)) setRemote({ q: debouncedTerm, items: [] });
       });
+    return () => controller.abort();
+  }, [debouncedTerm]);
 
-      matched.sort((a, b) => {
-        const titleA = String(a?.title || a?.name || '').toLowerCase();
-        const titleB = String(b?.title || b?.name || '').toLowerCase();
+  const allResults = PAGED_CATALOG_READY ? (remote.q === debouncedTerm ? remote.items : []) : localResults;
+  const searchResults = allResults.slice(0, SEARCH_LIMIT);
+  // Show the list only once it answers what is typed now (no flash of old results)
+  const searchReady =
+    typedTerm !== '' &&
+    debouncedTerm === typedTerm &&
+    (!PAGED_CATALOG_READY || (typedTerm.length >= 2 && remote.q === typedTerm));
+  const showResults = isSearchOpen && searchReady;
+  const moreResults = !PAGED_CATALOG_READY ? allResults.length > SEARCH_LIMIT : searchResults.length === SEARCH_LIMIT;
 
-        const aStarts = titleA.startsWith(query);
-        const bStarts = titleB.startsWith(query);
-        if (aStarts && !bStarts) return -1;
-        if (!aStarts && bStarts) return 1;
-        return 0;
-      });
-
-      setSearchResults(matched);
-      setIsSearchOpen(true);
-    }, 500);
-
-    return () => clearTimeout(delayDebounceFn);
-  }, [searchTerm, allProducts]);
+  const openAllResults = () => {
+    if (!typedTerm) return;
+    setIsSearchOpen(false);
+    setIsMobileSearchOpen(false);
+    navigate(`/all-products?q=${encodeURIComponent(typedTerm.slice(0, 100))}`);
+  };
 
   // إغلاق قوائم البحث عند الضغط خارج حاوية البحث
   useEffect(() => {
@@ -246,13 +262,17 @@ export default function Navbar() {
                   type="text"
                   placeholder="البحث عن المنتجات"
                   value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
+                  onChange={(e) => {
+                    setSearchTerm(e.target.value);
+                    setIsSearchOpen(true);
+                  }}
+                  onKeyDown={(e) => e.key === 'Enter' && openAllResults()}
                   onFocus={() => searchTerm.trim() && setIsSearchOpen(true)}
                   className="w-full bg-white/20 backdrop-blur-sm text-sm text-gray-800 rounded-full py-2 pr-4 pl-10 focus:outline-none focus:ring-2 focus:ring-accent-300 border border-white/50 transition"
                 />
                 <button
                   type="button"
-                  onClick={() => searchTerm.trim() && setIsSearchOpen(true)}
+                  onClick={openAllResults}
                   aria-label="بحث"
                   className="absolute left-3 top-2 text-accent-600 hover:text-accent-800 transition"
                 >
@@ -261,7 +281,7 @@ export default function Navbar() {
               </div>
 
               {/* القائمة المنسدلة للديسكتوب */}
-              {isSearchOpen && (
+              {showResults && (
                 <div className="absolute top-full right-0 left-0 mt-2 bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden z-[999] max-h-80 overflow-y-auto transition-all duration-300">
                   {searchResults.length > 0 ? (
                     <div className="divide-y divide-gray-100">
@@ -285,11 +305,16 @@ export default function Navbar() {
                               {product.title || product.name}
                             </h4>
                             <span className="text-xs font-extrabold text-accent-600">
-                              ${product.price}
+                              {formatPrice(product.price)}
                             </span>
                           </div>
                         </div>
                       ))}
+                      {moreResults && (
+                        <button type="button" onClick={openAllResults} className="w-full p-2.5 text-xs font-bold text-accent-700 hover:bg-accent-50 cursor-pointer">
+                          عرض كل النتائج «{typedTerm}»
+                        </button>
+                      )}
                     </div>
                   ) : (
                     <div className="p-4 text-center text-gray-500">
@@ -341,9 +366,9 @@ export default function Navbar() {
               </Link>
 
               <Link
-                to={user ? '/track-order' : '/login'}
-                aria-label={user ? `حسابي: ${user.name || ''}` : 'تسجيل الدخول'}
-                title={user ? user.name : 'تسجيل الدخول'}
+                to="/account"
+                aria-label={user ? `حسابي: ${user.name || ''}` : 'حسابي'}
+                title={user ? user.name : 'حسابي'}
                 className="sm:flex text-gray-800 hover:text-accent-600 p-2 items-center justify-center rounded-full hover:bg-white/60 transition duration-300"
               >
                 <User aria-hidden="true" className="w-5 h-5" />
@@ -375,12 +400,16 @@ export default function Navbar() {
                 type="text"
                 placeholder="البحث عن المنتجات"
                 value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
+                onChange={(e) => {
+                    setSearchTerm(e.target.value);
+                    setIsSearchOpen(true);
+                  }}
+                  onKeyDown={(e) => e.key === 'Enter' && openAllResults()}
                 className="w-full bg-gray-100 text-base text-gray-800 rounded-full py-2 pr-4 pl-10 focus:outline-none focus:ring-2 focus:ring-accent-300"
               />
               <button
                 type="button"
-                onClick={() => searchTerm.trim() && setIsSearchOpen(true)}
+                onClick={openAllResults}
                 aria-label="بحث"
                   className="absolute left-3 top-1.5 text-accent-600"
               >
@@ -388,7 +417,7 @@ export default function Navbar() {
               </button>
             </div>
 
-            {isSearchOpen && (
+            {showResults && (
               <div className="absolute right-4 left-4 mt-1 bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden z-[999] max-h-60 overflow-y-auto">
                 {searchResults.length > 0 ? (
                   <div className="divide-y divide-gray-100">
@@ -413,11 +442,16 @@ export default function Navbar() {
                             {product.title || product.name}
                           </h4>
                           <span className="text-xs font-extrabold text-accent-600">
-                            ${product.price}
+                            {formatPrice(product.price)}
                           </span>
                         </div>
                       </div>
                     ))}
+                    {moreResults && (
+                      <button type="button" onClick={openAllResults} className="w-full p-2.5 text-xs font-bold text-accent-700 hover:bg-accent-50 cursor-pointer">
+                        عرض كل النتائج «{typedTerm}»
+                      </button>
+                    )}
                   </div>
                 ) : (
                   <div className="p-4 text-center text-gray-500">

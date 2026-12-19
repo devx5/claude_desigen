@@ -5,6 +5,8 @@ import Footer from './components/Footer.jsx';
 import ScrollToTop from './components/ScrollToTop.jsx';
 import CustomCursor from './components/CustomCursor.jsx';
 import HomePage from './pages/HomePage.jsx';
+import ConsentBanner from './components/ConsentBanner.jsx';
+import AnalyticsTracker from './components/AnalyticsTracker.jsx';
 
 // Every page except the home page loads only when it is opened (code splitting),
 // so the first visit downloads much less JavaScript.
@@ -27,6 +29,20 @@ const WishlistPage = lazy(() => import('./pages/WishlistPage.jsx'));
 const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage.jsx'));
 const BlogPage = lazy(() => import('./pages/BlogPage.jsx'));
 const ArticlePage = lazy(() => import('./pages/ArticlePage.jsx'));
+const OffersPage = lazy(() => import('./pages/OffersPage.jsx'));
+const ShippingPage = lazy(() => import('./pages/ShippingPage.jsx'));
+const AccountLayout = lazy(() => import('./pages/account/AccountLayout.jsx'));
+const AccountOverview = lazy(() => import('./pages/account/AccountOverview.jsx'));
+const AccountOrders = lazy(() => import('./pages/account/AccountOrders.jsx'));
+const AccountProfile = lazy(() => import('./pages/account/AccountProfile.jsx'));
+const AccountAddresses = lazy(() => import('./pages/account/AccountAddresses.jsx'));
+const AccountSecurity = lazy(() => import('./pages/account/AccountSecurity.jsx'));
+const AccountPreferences = lazy(() => import('./pages/account/AccountPreferences.jsx'));
+const RequireAccount = lazy(() => import('./pages/account/RequireAccount.jsx'));
+const FaqPage = lazy(() => import('./pages/FaqPage.jsx'));
+const TermsPage = lazy(() => import('./pages/TermsPage.jsx'));
+const PrivacyPage = lazy(() => import('./pages/PrivacyPage.jsx'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage.jsx'));
 
 function PageLoader() {
   return (
@@ -41,6 +57,7 @@ function App() {
   return (
     <Router>
       <ScrollToTop />
+      <AnalyticsTracker />
       <CustomCursor />
       <a
         href="#main"
@@ -75,12 +92,27 @@ function App() {
               <Route path="/rewards" element={<RewardsPage />} />
               <Route path="/blog" element={<BlogPage />} />
               <Route path="/blog/:slug" element={<ArticlePage />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
+              <Route path="/offers" element={<OffersPage />} />
+              <Route path="/shipping" element={<ShippingPage />} />
+              <Route path="/account" element={<AccountLayout />}>
+                <Route index element={<AccountOverview />} />
+                <Route path="orders" element={<AccountOrders />} />
+                <Route path="profile" element={<RequireAccount><AccountProfile /></RequireAccount>} />
+                <Route path="addresses" element={<RequireAccount><AccountAddresses /></RequireAccount>} />
+                <Route path="security" element={<RequireAccount><AccountSecurity /></RequireAccount>} />
+                <Route path="preferences" element={<RequireAccount><AccountPreferences /></RequireAccount>} />
+              </Route>
+              <Route path="/faq" element={<FaqPage />} />
+              <Route path="/terms" element={<TermsPage />} />
+              <Route path="/privacy" element={<PrivacyPage />} />
+              {/* Any wrong address: a real 404 page instead of silently opening the home page */}
+              <Route path="*" element={<NotFoundPage />} />
             </Routes>
           </Suspense>
         </main>
       </div>
       <Footer />
+      <ConsentBanner />
     </Router>
   );
 }

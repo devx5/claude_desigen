@@ -10,6 +10,7 @@ import { sendOtp, register } from '../../services/auth';
 import {
   normalizeEgyptPhone, normalizeEmail, phoneError, emailError, validateName, passwordValid, formatPhone, maskEmail,
 } from '../../lib/authValidation';
+import { track } from '../../lib/analytics';
 
 const METHODS = [
   { value: 'phone', label: 'رقم الموبايل', icon: Smartphone },
@@ -83,6 +84,7 @@ export default function Register() {
           ? { name, phone, otp_code }
           : { name, email, password: form.password, password_confirmation: form.password_confirmation, otp_code };
       setUser(await register(payload));
+      track('sign_up', { method });
       navigate(from, { replace: true });
     }, { context: 'phone' });
 

@@ -3,6 +3,7 @@ import HeroSection from '../components/HeroSection';
 import FeaturesSection from '../components/FeaturesSection';
 import MainDepartment from '../components/MainDepartment';
 import PestSeler from '../components/PestSeler';
+import OffersSection from '../components/OffersSesction';
 import ShopByConcern from '../components/ShopByConcern';
 import SkinQuizBanner from '../components/SkinQuizBanner';
 import ProudctSection from '../components/ProudctSection';
@@ -11,7 +12,7 @@ import RateSection from '../components/rate/RateSection';
 import BeautyTipsBlog from '../components/BeautyTipsBlog';
 import FAQAccordion from '../components/FAQAccordion';
 
-// Section order: message -> trust -> browse -> best sellers -> personal help -> more products -> social proof -> content -> questions
+// Section order: message -> trust -> browse -> best sellers -> offers -> personal help -> more products -> social proof -> content -> questions
 export default function HomePage() {
   return (
     <>
@@ -24,6 +25,7 @@ export default function HomePage() {
       <FeaturesSection />
       <MainDepartment />
       <PestSeler />
+      <OffersSection />
       <ShopByConcern />
       <SkinQuizBanner />
       <ProudctSection />

@@ -10,7 +10,8 @@ import { getSafeImageUrl } from '../lib/safeImageUrl';
 import {
   ORDER_STATUSES, PAYMENT_METHODS, STORE_WHATSAPP, statusInfo, formatDate, buildWhatsAppMessage, whatsAppLink,
 } from '../lib/order';
-import { getOrder } from '../services/orders';
+import { getOrder, ORDERS_API_READY } from '../services/orders';
+import { PAYMENT_STATUSES, isManualPayment } from '../lib/payment';
 
 const STATUS_ICONS = {
   received: ClipboardCheck,
@@ -109,6 +110,8 @@ export default function OrderPage() {
   }
 
   const { customer, totals } = order;
+  const payment = order.payment || { method: customer.payment || 'cod', status: 'cod' };
+  const manualPaid = isManualPayment(payment.method);
   const pieces = order.items.reduce((s, i) => s + i.quantity, 0);
   const resendLink = whatsAppLink(buildWhatsAppMessage(order, `${window.location.origin}/order/${order.number}`));
 
@@ -134,14 +137,24 @@ export default function OrderPage() {
               <CheckCircle2 className="w-9 h-9" aria-hidden="true" />
             </div>
             <h1 className="text-2xl font-black text-gray-900 mb-2">شكرًا يا {customer.name.split(' ')[0]}! طلبك اتسجل 🎉</h1>
-            <p className="text-sm text-gray-600 max-w-xl mx-auto">
-              فتحنالك واتساب برسالة فيها كل تفاصيل الطلب. <strong>اضغطي "إرسال"</strong> عشان يوصلنا، وهنكلمك على{' '}
-              <span dir="ltr" className="font-bold">{customer.phone}</span> لتأكيد الطلب.
-            </p>
+            {ORDERS_API_READY ? (
+              <p className="text-sm text-gray-600 max-w-xl mx-auto">
+                وصلنا طلبك، وهنكلمك على <span dir="ltr" className="font-bold">{customer.phone}</span> لتأكيده.
+                {manualPaid && ' هنراجع التحويل ونأكدلك الدفع.'}
+              </p>
+            ) : (
+              <p className="text-sm text-gray-600 max-w-xl mx-auto">
+                فتحنالك واتساب برسالة فيها كل تفاصيل الطلب. <strong>اضغطي "إرسال"</strong> عشان يوصلنا
+                {manualPaid && <>، و<strong>ابعتي صورة التحويل</strong> في نفس المحادثة</>}، وهنكلمك على{' '}
+                <span dir="ltr" className="font-bold">{customer.phone}</span> لتأكيد الطلب.
+              </p>
+            )}
             <a href={resendLink} target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 mt-5 bg-[#25D366] hover:bg-[#1ebe5a] text-white font-bold py-3 px-6 rounded-xl transition shadow-md">
+              className={`inline-flex items-center gap-2 mt-5 font-bold py-3 px-6 rounded-xl transition ${ORDERS_API_READY ? 'text-[#1a9e4b] bg-white border-2 border-[#25D366] hover:bg-emerald-50' : 'bg-[#25D366] hover:bg-[#1ebe5a] text-white shadow-md'}`}>
               <WhatsAppIcon className="w-5 h-5" aria-hidden="true" />
-              {location.state?.whatsappOpened ? 'واتساب مفتحش؟ ابعتي الطلب من هنا' : 'ابعتي الطلب على واتساب'}
+              {ORDERS_API_READY
+                ? 'ابعتي ملخص الطلب على واتساب'
+                : location.state?.whatsappOpened ? 'واتساب مفتحش؟ ابعتي الطلب من هنا' : 'ابعتي الطلب على واتساب'}
             </a>
           </div>
         )}
@@ -215,7 +228,13 @@ export default function OrderPage() {
               <dl className="mt-4 pt-4 border-t border-dashed border-gray-200 space-y-2 text-sm max-w-xs mr-auto">
                 <div className="flex justify-between text-gray-600"><dt>المجموع الفرعي</dt><dd>{formatPrice(totals.subtotal)}</dd></div>
                 {totals.discount > 0 && (
-                  <div className="flex justify-between text-emerald-600"><dt>الخصم ({totals.discountPercent}%)</dt><dd>-{formatPrice(totals.discount)}</dd></div>
+                  <div className="flex justify-between text-emerald-600"><dt>الخصم</dt><dd>-{formatPrice(totals.discount)}</dd></div>
+                )}
+                {order.coupon && (
+                  <div className="flex justify-between gap-3 text-emerald-700 text-xs">
+                    <dt>كود الخصم <span dir="ltr" className="font-bold">{order.coupon}</span></dt>
+                    <dd>يتحسب عند التأكيد</dd>
+                  </div>
                 )}
                 <div className="flex justify-between text-gray-600">
                   <dt>الشحن</dt><dd>{totals.shipping === 0 ? 'مجاني' : formatPrice(totals.shipping)}</dd>
@@ -223,7 +242,18 @@ export default function OrderPage() {
                 <div className="flex justify-between font-black text-gray-900 text-base pt-2 border-t border-gray-200">
                   <dt>الإجمالي</dt><dd className="text-pink-600">{formatPrice(totals.total)}</dd>
                 </div>
-                <div className="flex justify-between text-xs text-gray-500"><dt>طريقة الدفع</dt><dd>{PAYMENT_METHODS[customer.payment] || PAYMENT_METHODS.cod}</dd></div>
+                <div className="flex justify-between text-xs text-gray-500"><dt>طريقة الدفع</dt><dd>{PAYMENT_METHODS[payment.method] || PAYMENT_METHODS.cod}</dd></div>
+                {manualPaid && (
+                  <div className="flex justify-between text-xs">
+                    <dt className="text-gray-500">حالة الدفع</dt>
+                    <dd className={payment.status === 'paid' ? 'text-emerald-600 font-bold' : 'text-amber-600 font-bold'}>
+                      {PAYMENT_STATUSES[payment.status] || PAYMENT_STATUSES.pending_verification}
+                    </dd>
+                  </div>
+                )}
+                {manualPaid && payment.reference && (
+                  <div className="flex justify-between text-xs text-gray-500"><dt>رقم العملية</dt><dd dir="ltr">{payment.reference}</dd></div>
+                )}
               </dl>
 
               <p className="text-[10px] text-gray-400 mt-6 text-center">

@@ -14,12 +14,16 @@ import CategorySection from './CategorySection.jsx';
 import ProductsToolbar from './ProductsToolbar.jsx';
 import ProductCard from './ProductCard.jsx';
 import ProductsSkeleton from './ProductsSkeleton.jsx';
+import LoadMore from './LoadMore.jsx';
 
 import { ProductsContext } from '../../context/productsContextValue';
 import { useCart, cartItemFromProduct } from '../../context/cartContextValue';
 import { useProductFilters } from '../../hooks/useProductFilters';
+import { useProductsFeed } from '../../hooks/useProductsFeed';
+import { PAGED_CATALOG_READY } from '../../services/products';
 import { applyFilters, buildFacets, activeChips } from '../../lib/productFilters';
 import { categoryName } from '../../lib/catalog';
+import { track } from '../../lib/analytics';
 import Seo from '../Seo';
 
 import FilterSidebar from '../sideBar/FilterSidebar.jsx';
@@ -44,8 +48,9 @@ const ALLProudcts = () => {
   const { products, loading } = useContext(ProductsContext);
   const { addItem } = useCart();
   const { filters, update, reset } = useProductFilters();
+  // Paged catalog (off until the backend is ready): the server filters and sends one page at a time
+  const feed = useProductsFeed(filters);
 
-  const [ratings, setRatings] = useState({});
   const [addedItems, setAddedItems] = useState({});
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
@@ -62,8 +67,17 @@ const ALLProudcts = () => {
   }, []);
 
   const safeProducts = useMemo(() => (Array.isArray(products) ? products : []), [products]);
-  const filteredProducts = useMemo(() => applyFilters(safeProducts, filters), [safeProducts, filters]);
-  const facets = useMemo(() => buildFacets(safeProducts, filters), [safeProducts, filters]);
+  const filteredProducts = useMemo(
+    () => (PAGED_CATALOG_READY ? feed.items : applyFilters(safeProducts, filters)),
+    [feed.items, safeProducts, filters]
+  );
+  // Filter counts come from the server when it sends them; otherwise from the products loaded so far
+  const facets = useMemo(
+    () => (PAGED_CATALOG_READY ? feed.facets || buildFacets(feed.items, filters) : buildFacets(safeProducts, filters)),
+    [feed.facets, feed.items, safeProducts, filters]
+  );
+  const resultCount = PAGED_CATALOG_READY ? feed.total : filteredProducts.length;
+  const isLoading = PAGED_CATALOG_READY ? feed.loading && feed.items.length === 0 : loading;
   const chips = useMemo(() => activeChips(filters), [filters]);
 
   // After a filter change, bring the top of the results into view if the user had scrolled past it
@@ -82,13 +96,13 @@ const ALLProudcts = () => {
 
   const closeDrawer = useCallback(() => setIsDrawerOpen(false), []);
 
-  const handleRate = (productId, newRating) => {
-    const safeRating = Math.max(0, Math.min(5, Number(newRating) || 0));
-    setRatings((prev) => ({
-      ...prev,
-      [productId]: safeRating,
-    }));
-  };
+  // Report a search once she stops typing (not on every letter)
+  const searchTerm = filters.q?.trim() || '';
+  useEffect(() => {
+    if (searchTerm.length < 2) return undefined;
+    const id = setTimeout(() => track('search', { search_term: searchTerm.slice(0, 100) }), 1000);
+    return () => clearTimeout(id);
+  }, [searchTerm]);
 
   const handleAddToCart = (product) => {
     if (!product || product.id === undefined || product.id === null) return;
@@ -107,7 +121,7 @@ const ALLProudcts = () => {
     }, 2000);
   };
 
-  if (loading) {
+  if (isLoading) {
     return <ProductsSkeleton />;
   }
 
@@ -123,13 +137,16 @@ const ALLProudcts = () => {
       />
 
       <div className="max-w-7xl mx-auto">
+        <h1 className="text-2xl sm:text-3xl font-black text-gray-900 mb-4">
+          {searchTerm ? <>نتائج البحث عن «{searchTerm}»</> : pageTitle}
+        </h1>
         <CategorySection
           categories={CATEGORY_CARDS}
           activeSlug={filters.category}
           onSelect={(slug) => update({ category: filters.category === slug ? '' : slug })}
         />
 
-        <FilterDrawer isOpen={isDrawerOpen} onClose={closeDrawer} resultCount={filteredProducts.length} {...panelProps} />
+        <FilterDrawer isOpen={isDrawerOpen} onClose={closeDrawer} resultCount={resultCount} {...panelProps} />
 
         <div className="flex flex-col lg:flex-row gap-8 items-start">
           {/* Desktop sidebar: stays in place while the page scrolls (sticky under the navbar) and has its own scroll.
@@ -143,8 +160,8 @@ const ALLProudcts = () => {
 
           <div className="flex-1 w-full" ref={resultsRef}>
             <ProductsToolbar
-              resultCount={filteredProducts.length}
-              totalCount={safeProducts.length}
+              resultCount={resultCount}
+              totalCount={PAGED_CATALOG_READY ? feed.total : safeProducts.length}
               filters={filters}
               update={update}
               reset={reset}
@@ -177,13 +194,15 @@ const ALLProudcts = () => {
                   <ProductCard
                     key={product.id ?? `product-${index}`}
                     product={product}
-                    rating={ratings[product.id]}
                     isAdded={Boolean(addedItems[product.id])}
-                    onRate={handleRate}
                     onAddToCart={handleAddToCart}
                   />
                 ))}
               </div>
+            )}
+
+            {PAGED_CATALOG_READY && feed.hasMore && filteredProducts.length > 0 && (
+              <LoadMore onLoadMore={feed.loadMore} loading={feed.loading} error={feed.error} />
             )}
           </div>
         </div>

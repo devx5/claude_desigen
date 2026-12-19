@@ -13,10 +13,10 @@ export default function HeroStory() {
               نؤمن أن الجمال الحقيقي يبدأ من العناية الصحيحة
             </h1>
             <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-              بدأت رحلتنا من شغف بسيط: تقديم منتجات عناية بالبشرة والشعر تكون أصلية 100% وآمنة تماماً. لاحظنا انتشار المنتجات المقلدة والمكونات الضارة، فقررنا إنشاء منصة موثوقة تجمع أفضل العلامات التجارية العالمية والمحلية في مكان واحد.
+              بدأت رحلتنا من شغف بسيط: تقديم منتجات عناية بالبشرة والشعر تكون أصلية 100% ومن مصادر موثوقة. لاحظنا انتشار المنتجات المقلدة، فقررنا إنشاء منصة موثوقة تجمع أفضل العلامات التجارية العالمية والمحلية في مكان واحد.
             </p>
             <p className="text-slate-600 text-sm sm:text-base leading-relaxed">
-              اليوم، نفخر بتقديم استشارات مخصصة ومنتجات مختارة بعناية فائقة على يد خبراء لمساعدتكِ في الوصول للروتين المثالي لبشرتك.
+              واليوم، نختار منتجاتنا بعناية، ونساعدكِ عبر واتساب واختبار البشرة للوصول إلى الروتين المناسب لبشرتكِ.
             </p>
           </div>
 
@@ -27,7 +27,7 @@ export default function HeroStory() {
             </div>
             <div className="animate-bounce absolute -bottom-6 -right-6 bg-white/90 p-6 rounded-2xl shadow-lg  sm:block">
               <p className="text-2xl font-black text-pink-600">100%</p>
-              <p className="text-xs text-slate-500 font-bold">منتجات أصلية ومضمونة</p>
+              <p className="text-xs text-slate-500 font-bold">منتجات أصلية</p>
             </div>
           </div>
         </div>

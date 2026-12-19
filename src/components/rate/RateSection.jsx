@@ -5,6 +5,7 @@ import ReviewCardSkeleton from './ReviewCardSkeleton';
 import SectionHeading from '../ui/SectionHeading';
 import { getStoreReviews } from '../../services/reviews';
 import { isCancelled } from '../../lib/api';
+import { useInView } from '../../hooks/useInView';
 import AddReviewForm from './AddReviewForm';
 
 // Real reviews only (services/reviews.js).
@@ -13,8 +14,11 @@ export default function RateSection() {
   const [data, setData] = useState({ summary: null, reviews: [] });
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
+  const [sectionRef, inView] = useInView();
 
+  // Ask the server only when the visitor scrolls near this section
   useEffect(() => {
+    if (!inView) return undefined;
     const controller = new AbortController();
     getStoreReviews({ signal: controller.signal })
       .then(setData)
@@ -25,7 +29,7 @@ export default function RateSection() {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, []);
+  }, [inView]);
 
   const handleAddReview = (review) => {
     setData((prev) => {
@@ -40,7 +44,7 @@ export default function RateSection() {
   const hasReviews = reviews.length > 0;
 
   return (
-    <section aria-label="آراء عملائنا" className="section bg-gradient-to-b from-brand-light to-brand-500">
+    <section ref={sectionRef} aria-label="آراء عملائنا" className="section bg-gradient-to-b from-brand-light to-brand-500">
       <div className="container-page">
         <div className="panel">
           <SectionHeading title="آراء عملائنا" subtitle="تجارب حقيقية من عملاء اشتروا مننا." />

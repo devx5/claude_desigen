@@ -1,20 +1,24 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { ShieldCheck, Truck, Lock, ChevronLeft, User, Phone, MapPin, Banknote } from 'lucide-react';
+import { ShieldCheck, Truck, Lock, ChevronLeft, User, Phone, MapPin, Banknote, Copy, Check, Upload, ImageIcon } from 'lucide-react';
 import Seo from '../components/Seo';
+import SavedAddressPicker from '../components/account/SavedAddressPicker';
 import { WhatsAppIcon } from '../components/ui/SocialIcons';
 import { useCart } from '../context/cartContextValue';
 import { formatPrice } from '../lib/format';
 import { getSafeImageUrl } from '../lib/safeImageUrl';
 import {
   GOVERNORATES,
-  PAYMENT_METHODS,
   calculateTotals,
   validateCustomer,
   buildWhatsAppMessage,
   whatsAppLink,
 } from '../lib/order';
-import { createOrder } from '../services/orders';
+import { createOrder, newCheckoutKey, ORDERS_API_READY } from '../services/orders';
+import { ENABLED_PAYMENTS, paymentOption, isManualPayment, validatePaymentProof, PROOF_TYPES } from '../lib/payment';
+import { getErrorMessage } from '../lib/api';
+import { cleanCouponCode } from '../services/coupons';
+import { track, toAnalyticsItem } from '../lib/analytics';
 
 const SAVED_CUSTOMER_KEY = 'mk_customer_v1';
 
@@ -28,7 +32,7 @@ function loadSavedCustomer() {
   }
 }
 
-const EMPTY_FORM = { name: '', phone: '', altPhone: '', governorate: '', city: '', address: '', notes: '', payment: 'cod' };
+const EMPTY_FORM = { name: '', phone: '', altPhone: '', governorate: '', city: '', address: '', notes: '', payment: 'cod', paymentRef: '' };
 
 function Field({ id, label, required, error, hint, children }) {
   return (
@@ -57,20 +61,62 @@ export default function CheckoutPage() {
   const { items, count, clearCart } = useCart();
   const navigate = useNavigate();
   const location = useLocation();
-  const discountPercent = Number(location.state?.discountPercent) || 0;
+  // Only the code text comes from the cart. Its discount is decided by the server when the order is confirmed.
+  const coupon = cleanCouponCode(location.state?.coupon);
 
   const [form, setForm] = useState(() => ({ ...EMPTY_FORM, ...loadSavedCustomer(), notes: '' }));
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [agreed, setAgreed] = useState(false);
+  const [proofFile, setProofFile] = useState(null);
+  const [copiedAccount, setCopiedAccount] = useState(false);
+  // One key per checkout attempt: a double click or a retry never creates two orders on the server
+  const [checkoutKey] = useState(newCheckoutKey);
+  const selectedPayment = paymentOption(form.payment);
+  const manualPayment = isManualPayment(form.payment);
+
+  useEffect(() => {
+    if (items.length) track('begin_checkout', { items: items.map((i) => toAnalyticsItem(i)), coupon: coupon || undefined });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   if (items.length === 0 && !submitting) return <Navigate to="/cart" replace />;
 
-  const totals = calculateTotals(items, discountPercent);
+  const totals = calculateTotals(items);
+
+  const copyAccount = async () => {
+    try {
+      await navigator.clipboard.writeText(selectedPayment.account);
+      setCopiedAccount(true);
+      setTimeout(() => setCopiedAccount(false), 1800);
+    } catch {
+      /* clipboard blocked */
+    }
+  };
+
+  const pickProof = (e) => {
+    const file = e.target.files?.[0] || null;
+    setProofFile(file);
+    setErrors((er) => ({ ...er, proof: file ? validatePaymentProof(file) || undefined : undefined }));
+  };
 
   const update = (field) => (e) => {
     setForm((f) => ({ ...f, [field]: e.target.value }));
     if (errors[field]) setErrors((er) => ({ ...er, [field]: undefined }));
+  };
+
+  // A saved address from the account fills the delivery fields (the customer can still edit them)
+  const useSavedAddress = (a) => {
+    setForm((f) => ({
+      ...f,
+      name: a.name || f.name,
+      phone: a.phone || f.phone,
+      altPhone: a.altPhone || '',
+      governorate: a.governorate,
+      city: a.city,
+      address: [a.address, a.landmark].filter(Boolean).join('، ').slice(0, 250),
+    }));
+    setErrors((er) => ({ ...er, name: undefined, phone: undefined, altPhone: undefined, governorate: undefined, city: undefined, address: undefined }));
   };
 
   const handleSubmit = async (e) => {
@@ -78,7 +124,11 @@ export default function CheckoutPage() {
     if (submitting) return;
 
     const { values, errors: found } = validateCustomer(form);
-    if (!agreed) found.agreed = 'لازم توافقي على سياسة الاستبدال والاسترجاع';
+    if (manualPayment) {
+      const proofError = validatePaymentProof(proofFile);
+      if (proofError) found.proof = proofError;
+    }
+    if (!agreed) found.agreed = 'لازم توافقي على الشروط والأحكام وسياسة الاسترجاع';
     setErrors(found);
     if (Object.keys(found).length) {
       const first = Object.keys(found)[0];
@@ -86,13 +136,26 @@ export default function CheckoutPage() {
       return;
     }
 
-    // Open the WhatsApp window NOW, inside the click, or the browser blocks it as a popup.
-    // The real link is set right after the order is created.
-    const waWindow = window.open('', '_blank');
+    // Until the orders API is on, the store receives the order on WhatsApp. Open that window NOW,
+    // inside the click, or the browser blocks it as a popup. The real link is set right after.
+    const waWindow = ORDERS_API_READY ? null : window.open('', '_blank');
     setSubmitting(true);
 
     try {
-      const order = await createOrder({ items, customer: values, discountPercent });
+      const order = await createOrder({
+        items,
+        customer: values,
+        coupon,
+        paymentProof: manualPayment ? proofFile : null,
+        checkoutKey,
+      });
+      track('purchase', {
+        transaction_id: order.number,
+        value: order.totals.total,
+        shipping: order.totals.shipping,
+        coupon: coupon || undefined,
+        items: order.items.map((i) => toAnalyticsItem(i)),
+      });
       const orderUrl = `${window.location.origin}/order/${order.number}`;
       const link = whatsAppLink(buildWhatsAppMessage(order, orderUrl));
 
@@ -110,10 +173,10 @@ export default function CheckoutPage() {
 
       clearCart();
       navigate(`/order/${order.number}`, { replace: true, state: { justPlaced: true, whatsappOpened: Boolean(waWindow) } });
-    } catch {
+    } catch (err) {
       waWindow?.close();
       setSubmitting(false);
-      setErrors({ submit: 'حصلت مشكلة أثناء تسجيل الطلب، حاولي تاني' });
+      setErrors({ submit: getErrorMessage(err, 'حصلت مشكلة أثناء تسجيل الطلب، حاولي تاني') });
     }
   };
 
@@ -141,6 +204,7 @@ export default function CheckoutPage() {
                 <User className="w-5 h-5 text-pink-600" aria-hidden="true" />
                 بيانات التواصل
               </h2>
+              <SavedAddressPicker onPick={useSavedAddress} />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="sm:col-span-2">
                   <Field id="co-name" label="الاسم بالكامل" required error={errors.name}>
@@ -204,13 +268,57 @@ export default function CheckoutPage() {
                 <Banknote className="w-5 h-5 text-pink-600" aria-hidden="true" />
                 طريقة الدفع
               </h2>
-              {Object.entries(PAYMENT_METHODS).map(([key, label]) => (
-                <label key={key} className="flex items-center gap-3 border-2 border-pink-500 bg-pink-50/50 rounded-xl p-4 cursor-pointer">
-                  <input type="radio" name="payment" value={key} checked={form.payment === key} onChange={update('payment')} className="accent-pink-600 w-4 h-4" />
-                  <span className="text-sm font-bold text-gray-900">{label}</span>
-                  <span className="text-[11px] text-gray-500 mr-auto">ادفعي كاش لما الطلب يوصلك</span>
-                </label>
-              ))}
+              <div className="flex flex-col gap-3" role="radiogroup" aria-label="طريقة الدفع">
+                {ENABLED_PAYMENTS.map((option) => {
+                  const checked = form.payment === option.key;
+                  return (
+                    <label key={option.key}
+                      className={`flex items-center gap-3 border-2 rounded-xl p-4 cursor-pointer transition ${checked ? 'border-pink-500 bg-pink-50/50' : 'border-gray-200 hover:border-pink-200'}`}>
+                      <input id={option.key === ENABLED_PAYMENTS[0].key ? 'co-payment' : undefined} type="radio" name="payment" value={option.key}
+                        checked={checked} onChange={update('payment')} className="accent-pink-600 w-4 h-4" />
+                      <span className="text-sm font-bold text-gray-900">{option.label}</span>
+                      <span className="text-[11px] text-gray-500 mr-auto">{option.hint}</span>
+                    </label>
+                  );
+                })}
+              </div>
+              {errors.payment && <p className="text-[11px] font-semibold text-red-500 mt-2" role="alert">{errors.payment}</p>}
+
+              {manualPayment && (
+                <div className="mt-4 rounded-xl border border-pink-100 bg-pink-50/40 p-4 flex flex-col gap-4">
+                  <ol className="text-xs text-gray-700 leading-relaxed list-decimal pr-4 space-y-1">
+                    <li>حوّلي <strong className="text-pink-700">{formatPrice(totals.total)}</strong> على {selectedPayment.accountLabel}:</li>
+                  </ol>
+                  <div className="flex items-center justify-between gap-3 bg-white rounded-xl border border-gray-200 px-4 py-3">
+                    <span dir="ltr" className="text-lg font-black tracking-wider text-gray-900">{selectedPayment.account}</span>
+                    <button type="button" onClick={copyAccount} aria-label="نسخ"
+                      className="flex items-center gap-1 text-xs font-bold text-pink-700 hover:text-pink-800 cursor-pointer">
+                      {copiedAccount ? <Check className="w-4 h-4" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
+                      {copiedAccount ? 'اتنسخ' : 'نسخ'}
+                    </button>
+                  </div>
+
+                  <Field id="co-proof" label="صورة التحويل" required error={errors.proof} hint="JPG أو PNG أو WEBP، أقصى حجم 5 ميجا">
+                    <label htmlFor="co-proof"
+                      className={`flex items-center gap-3 rounded-xl border-2 border-dashed px-4 py-3 cursor-pointer transition ${errors.proof ? 'border-red-300 bg-red-50/40' : 'border-gray-300 bg-white hover:border-pink-300'}`}>
+                      {proofFile ? <ImageIcon className="w-5 h-5 text-emerald-600" aria-hidden="true" /> : <Upload className="w-5 h-5 text-pink-600" aria-hidden="true" />}
+                      <span className="text-xs font-semibold text-gray-700 truncate">{proofFile ? proofFile.name : 'اختاري صورة التحويل'}</span>
+                    </label>
+                    <input id="co-proof" type="file" accept={PROOF_TYPES.join(',')} onChange={pickProof} className="sr-only"
+                      aria-invalid={Boolean(errors.proof)} aria-describedby={errors.proof ? 'co-proof-error' : undefined} />
+                  </Field>
+
+                  <Field id="co-paymentRef" label="رقم العملية (اختياري)" hint="بيظهر في رسالة التحويل، وبيسرّع المراجعة">
+                    <input id="co-paymentRef" type="text" dir="ltr" maxLength={40} value={form.paymentRef} onChange={update('paymentRef')}
+                      className={`${inputClass(false)} text-left`} />
+                  </Field>
+
+                  <p className="text-[11px] text-gray-600">
+                    طلبك هيتأكد بعد ما فريقنا يراجع التحويل، وهنكلمك على رقمك.
+                    {!ORDERS_API_READY && <> <strong>ابعتي صورة التحويل في نفس محادثة واتساب</strong> بعد رسالة الطلب.</>}
+                  </p>
+                </div>
+              )}
             </section>
           </div>
 
@@ -246,8 +354,14 @@ export default function CheckoutPage() {
                 </div>
                 {totals.discount > 0 && (
                   <div className="flex justify-between text-emerald-600 font-medium">
-                    <dt>الخصم ({totals.discountPercent}%)</dt>
+                    <dt>الخصم</dt>
                     <dd>-{formatPrice(totals.discount)}</dd>
+                  </div>
+                )}
+                {coupon && (
+                  <div className="flex justify-between gap-3 text-emerald-700">
+                    <dt>كود الخصم <span dir="ltr" className="font-bold">{coupon}</span></dt>
+                    <dd>يتحسب عند التأكيد</dd>
                   </div>
                 )}
                 <div className="flex justify-between text-gray-600">
@@ -266,7 +380,9 @@ export default function CheckoutPage() {
                   className="accent-pink-600 w-4 h-4 mt-0.5 flex-shrink-0" />
                 <span>
                   قرأت ووافقت على{' '}
-                  <Link to="/returnpolicy" target="_blank" className="text-pink-600 font-bold underline">سياسة الاستبدال والاسترجاع</Link>
+                  <Link to="/terms" target="_blank" className="text-pink-600 font-bold underline">الشروط والأحكام</Link>
+                  {' '}و{' '}
+                  <Link to="/returnpolicy" target="_blank" className="text-pink-600 font-bold underline">سياسة الاسترجاع</Link>
                 </span>
               </label>
               {errors.agreed && <p className="text-[11px] font-semibold text-red-500 mt-1" role="alert">{errors.agreed}</p>}
@@ -274,11 +390,16 @@ export default function CheckoutPage() {
               {errors.submit && <p className="text-xs font-semibold text-red-500 mt-3" role="alert">{errors.submit}</p>}
 
               <button type="submit" disabled={submitting}
-                className="w-full bg-[#25D366] hover:bg-[#1ebe5a] disabled:opacity-60 disabled:cursor-wait text-white font-bold py-3.5 px-4 rounded-xl mt-5 transition-all shadow-md flex items-center justify-center gap-2">
+                className={`w-full ${ORDERS_API_READY ? 'bg-pink-600 hover:bg-pink-700' : 'bg-[#25D366] hover:bg-[#1ebe5a]'} disabled:opacity-60 disabled:cursor-wait text-white font-bold py-3.5 px-4 rounded-xl mt-5 transition-all shadow-md flex items-center justify-center gap-2`}>
                 {submitting ? (
                   <>
                     <span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" aria-hidden="true" />
                     <span>جاري تسجيل الطلب…</span>
+                  </>
+                ) : ORDERS_API_READY ? (
+                  <>
+                    <Lock className="w-5 h-5" aria-hidden="true" />
+                    <span>تأكيد الطلب</span>
                   </>
                 ) : (
                   <>
@@ -287,9 +408,11 @@ export default function CheckoutPage() {
                   </>
                 )}
               </button>
-              <p className="text-[10px] text-gray-400 text-center mt-2">
-                هيفتح واتساب برسالة فيها تفاصيل طلبك، اضغطي إرسال عشان يوصلنا فورًا
-              </p>
+              {!ORDERS_API_READY && (
+                <p className="text-[10px] text-gray-400 text-center mt-2">
+                  هيفتح واتساب برسالة فيها تفاصيل طلبك، اضغطي إرسال عشان يوصلنا فورًا
+                </p>
+              )}
             </div>
 
             <ul className="grid grid-cols-3 gap-2 text-center">

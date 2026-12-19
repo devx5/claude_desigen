@@ -20,3 +20,13 @@ createRoot(document.getElementById('root')).render(
     </AuthProvider>
   </StrictMode>,
 );
+
+// Fade out the loading screen from index.html once the app has painted its first screen
+requestAnimationFrame(() => {
+  requestAnimationFrame(() => {
+    const splash = document.getElementById('splash');
+    if (!splash) return;
+    splash.classList.add('splash-hide');
+    setTimeout(() => splash.remove(), 400);
+  });
+});

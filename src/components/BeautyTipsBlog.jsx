@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import SectionHeading from './ui/SectionHeading';
 import { getArticles } from '../services/articles';
+import { useInView } from '../hooks/useInView';
 import { isCancelled } from '../lib/api';
 import { FeaturedArticle, CompactArticle, ArticleSkeleton } from './blog/ArticleParts';
 
@@ -10,8 +11,11 @@ import { FeaturedArticle, CompactArticle, ArticleSkeleton } from './blog/Article
 function BeautyTipsBlog() {
   const [articles, setArticles] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [sectionRef, inView] = useInView();
 
+  // Ask the server only when the visitor scrolls near this section
   useEffect(() => {
+    if (!inView) return undefined;
     const controller = new AbortController();
     getArticles({ signal: controller.signal, limit: 3, featured: true })
       .then(({ articles: list }) => setArticles(list))
@@ -22,13 +26,13 @@ function BeautyTipsBlog() {
         if (!controller.signal.aborted) setLoading(false);
       });
     return () => controller.abort();
-  }, []);
+  }, [inView]);
 
   if (!loading && articles.length === 0) return null;
   const [featured, ...rest] = articles;
 
   return (
-    <section className="section bg-gradient-to-b from-brand-500 to-brand-light">
+    <section ref={sectionRef} className="section bg-gradient-to-b from-brand-500 to-brand-light">
       <div className="container-page">
         <div className="panel">
           <SectionHeading

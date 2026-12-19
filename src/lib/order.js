@@ -2,6 +2,7 @@
 // Pure functions only (no React), so the same rules can be copied 1:1 into Laravel.
 import { FREE_SHIPPING_THRESHOLD, SHIPPING_FEE } from '../context/cartContextValue';
 import { formatPrice } from './format';
+import { PAYMENT_OPTIONS, ENABLED_PAYMENTS, PAYMENT_STATUSES, paymentOption, cleanPaymentRef } from './payment';
 
 // Public store WhatsApp number (already public in the footer). Digits only, with country code.
 export const STORE_WHATSAPP = String(import.meta.env.VITE_WHATSAPP_NUMBER || '201062773439').replace(/\D/g, '');
@@ -13,9 +14,8 @@ export const GOVERNORATES = [
   'مطروح', 'شمال سيناء', 'جنوب سيناء',
 ];
 
-export const PAYMENT_METHODS = {
-  cod: 'الدفع عند الاستلام',
-};
+/** key -> Arabic label, for every method (old orders keep showing the right name) */
+export const PAYMENT_METHODS = Object.fromEntries(PAYMENT_OPTIONS.map((o) => [o.key, o.label]));
 
 /** Order lifecycle, in order. The backend will own the real status later. */
 export const ORDER_STATUSES = [
@@ -31,14 +31,17 @@ export function statusInfo(key) {
   return ORDER_STATUSES.find((s) => s.key === key) || (key === CANCELLED_STATUS.key ? CANCELLED_STATUS : ORDER_STATUSES[0]);
 }
 
-/** All money math in one place. Prices here are for display; the backend recalculates them. */
-export function calculateTotals(items, discountPercent = 0) {
+/**
+ * All money math in one place. Prices here are for display; the backend recalculates them.
+ * discount is an amount the SERVER confirmed (services/coupons). The browser never works out a discount
+ * itself, so changing anything in the browser can't lower the price.
+ */
+export function calculateTotals(items, { discount: serverDiscount = 0 } = {}) {
   const subtotal = items.reduce((sum, i) => sum + Math.max(0, Number(i.price) || 0) * Math.max(1, Number(i.quantity) || 1), 0);
-  const pct = Math.min(100, Math.max(0, Number(discountPercent) || 0));
-  const discount = round2((subtotal * pct) / 100);
+  const discount = round2(Math.min(subtotal, Math.max(0, Number(serverDiscount) || 0)));
   const shipping = subtotal === 0 || subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : SHIPPING_FEE;
   const total = round2(Math.max(0, subtotal - discount + shipping));
-  return { subtotal: round2(subtotal), discountPercent: pct, discount, shipping, total };
+  return { subtotal: round2(subtotal), discount, shipping, total };
 }
 
 const round2 = (n) => Math.round(n * 100) / 100;
@@ -78,7 +81,8 @@ export function validateCustomer(form) {
     city: clean(form.city, 60),
     address: clean(form.address, 250),
     notes: clean(form.notes, 300),
-    payment: PAYMENT_METHODS[form.payment] ? form.payment : 'cod',
+    payment: ENABLED_PAYMENTS.some((o) => o.key === form.payment) ? form.payment : '',
+    paymentRef: cleanPaymentRef(form.paymentRef),
   };
   const errors = {};
   if (values.name.length < 3) errors.name = 'اكتبي الاسم بالكامل';
@@ -88,6 +92,7 @@ export function validateCustomer(form) {
   if (!values.governorate) errors.governorate = 'اختاري المحافظة';
   if (values.city.length < 2) errors.city = 'اكتبي المدينة أو المنطقة';
   if (values.address.length < 10) errors.address = 'اكتبي العنوان بالتفصيل (الشارع، رقم العمارة، الدور)';
+  if (!values.payment) errors.payment = 'اختاري طريقة الدفع';
   return { values, errors };
 }
 
@@ -97,9 +102,14 @@ export const formatDate = (iso) => {
   return Number.isNaN(d.getTime()) ? '' : dateFormatter.format(d);
 };
 
-/** The message the store receives on WhatsApp */
+/**
+ * Order summary as a WhatsApp message. Until the orders API is on, this is how the store receives
+ * the order; after that it is only a summary the customer can keep or send.
+ */
 export function buildWhatsAppMessage(order, orderUrl) {
   const c = order.customer;
+  const pay = order.payment || { method: c.payment || 'cod' };
+  const manual = paymentOption(pay.method).manual;
   const lines = [
     `🛍️ *طلب جديد من مكه ستور*`,
     `رقم الطلب: *${order.number}*`,
@@ -117,16 +127,21 @@ export function buildWhatsAppMessage(order, orderUrl) {
     ...order.items.flatMap((item, idx) => [
       `${idx + 1}) ${item.title}`,
       `   كود المنتج (ID): ${item.productId ?? item.key}`,
+      item.variantLabel ? `   الاختيار: ${item.variantLabel}` : null,
       item.brand ? `   الماركة: ${item.brand}` : null,
       `   الكمية: ${item.quantity} × ${formatPrice(item.price)} = ${formatPrice(item.price * item.quantity)}`,
     ]),
     '',
     `💰 *الحساب*`,
     `المجموع الفرعي: ${formatPrice(order.totals.subtotal)}`,
-    order.totals.discount > 0 ? `الخصم (${order.totals.discountPercent}%): -${formatPrice(order.totals.discount)}` : null,
+    order.totals.discount > 0 ? `الخصم: -${formatPrice(order.totals.discount)}` : null,
+    order.coupon ? `🏷️ كود خصم: *${order.coupon}* (يتراجع ويتحسب الخصم عند التأكيد)` : null,
     `الشحن: ${order.totals.shipping === 0 ? 'مجاني' : formatPrice(order.totals.shipping)}`,
     `*الإجمالي: ${formatPrice(order.totals.total)}*`,
-    `طريقة الدفع: ${PAYMENT_METHODS[order.customer.payment]}`,
+    `طريقة الدفع: ${PAYMENT_METHODS[pay.method] || PAYMENT_METHODS.cod}`,
+    manual ? `حالة الدفع: ${PAYMENT_STATUSES[pay.status] || PAYMENT_STATUSES.pending_verification}` : null,
+    manual && pay.reference ? `رقم العملية: ${pay.reference}` : null,
+    manual ? (pay.proofUploaded ? '📎 صورة التحويل اترفعت مع الطلب' : '📎 هبعت صورة التحويل في الرسالة الجاية') : null,
     '',
     orderUrl ? `🔗 تفاصيل الطلب: ${orderUrl}` : null,
   ];

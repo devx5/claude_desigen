@@ -1,4 +1,4 @@
-import { useContext, useMemo, useState } from 'react';
+import { useContext, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, ShoppingCart, Trash2, X, Check, ArrowLeft, TrendingDown } from 'lucide-react';
 import { useWishlist } from '../context/wishlistContextValue';
@@ -7,6 +7,8 @@ import { ProductsContext } from '../context/productsContextValue';
 import { formatPrice } from '../lib/format';
 import { getSafeImageUrl } from '../lib/safeImageUrl';
 import Seo from '../components/Seo';
+import { getProductsByIds, PAGED_CATALOG_READY } from '../services/products';
+import { isCancelled } from '../lib/api';
 
 const SORTS = {
   newest: { label: 'المضاف حديثًا', fn: (a, b) => b.addedAt - a.addedAt },
@@ -17,7 +19,21 @@ const SORTS = {
 export default function WishlistPage() {
   const { items, remove, clear } = useWishlist();
   const { addItem } = useCart();
-  const { products } = useContext(ProductsContext);
+  const { products: listProducts } = useContext(ProductsContext);
+  // Paged catalog (off until the backend is ready): one request for the saved products only
+  const [savedLive, setSavedLive] = useState([]);
+  const idsKey = items.map((i) => i.productId).filter((id) => id != null).join(',');
+  useEffect(() => {
+    if (!PAGED_CATALOG_READY || !idsKey) return undefined;
+    const controller = new AbortController();
+    getProductsByIds(idsKey.split(','), { signal: controller.signal })
+      .then(setSavedLive)
+      .catch((err) => {
+        if (!isCancelled(err)) setSavedLive([]);
+      });
+    return () => controller.abort();
+  }, [idsKey]);
+  const products = PAGED_CATALOG_READY ? savedLive : listProducts;
   const [sort, setSort] = useState('newest');
   const [added, setAdded] = useState({});
 

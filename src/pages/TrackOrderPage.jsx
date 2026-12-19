@@ -5,6 +5,7 @@ import Seo from '../components/Seo';
 import { findOrder, listMyOrders } from '../services/orders';
 import { formatDate, statusInfo } from '../lib/order';
 import { formatPrice } from '../lib/format';
+import { getErrorMessage } from '../lib/api';
 
 export default function TrackOrderPage() {
   const navigate = useNavigate();
@@ -22,10 +23,15 @@ export default function TrackOrderPage() {
     e.preventDefault();
     setError('');
     setLoading(true);
-    const order = await findOrder(number, phone);
-    setLoading(false);
-    if (order) navigate(`/order/${order.number}`);
-    else setError('مش لاقيين طلب بالرقم ده ورقم الموبايل ده. اتأكدي من البيانات أو كلمينا على واتساب.');
+    try {
+      const order = await findOrder(number, phone);
+      if (order) navigate(`/order/${order.number}`);
+      else setError('مش لاقيين طلب بالرقم ده ورقم الموبايل ده. اتأكدي من البيانات أو كلمينا على واتساب.');
+    } catch (err) {
+      setError(getErrorMessage(err, 'حصلت مشكلة، حاولي تاني بعد شوية.'));
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

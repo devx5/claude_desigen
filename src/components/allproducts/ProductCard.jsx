@@ -4,20 +4,32 @@ import { Link } from 'react-router-dom';
 import WishlistButton from '../WishlistButton';
 import { formatPrice } from '../../lib/format';
 import { cartItemFromProduct } from '../../context/cartContextValue';
+import { useMyRating } from '../../hooks/useMyRating';
 
-export default function ProductCard({ product, rating, isAdded, onRate, onAddToCart }) {
+// showDiscount: old price and % badge, used on the offers page (prices come from the backend)
+export default function ProductCard({ product, isAdded, onAddToCart, showDiscount = false }) {
   const cardRef = useRef(null);
   const [hoverRating, setHoverRating] = useState(0);
-  const [newRating, setNewRating] = useState(rating || 0);
+  const { myRating, rate } = useMyRating(product.id);
+  const [savedFlash, setSavedFlash] = useState(false);
+  const flashTimer = useRef(null);
   const [mouseTilt, setMouseTilt] = useState({ x: 0, y: 0 });
   const [isHovered, setIsHovered] = useState(false);
   const [isActiveExpanded, setIsActiveExpanded] = useState(false);
 
-  useEffect(() => {
-    setNewRating(rating || 0);
-  }, [rating]);
+  useEffect(() => () => clearTimeout(flashTimer.current), []);
 
-  const activeRating = hoverRating || newRating || 0;
+  const activeRating = hoverRating || myRating || 0;
+  // The product's average comes from the server (dummyjson now); her click never changes it here
+  const average = Math.round((Number(product.rating) || 0) * 10) / 10;
+
+  const handleRate = async (star) => {
+    if (await rate(star)) {
+      setSavedFlash(true);
+      clearTimeout(flashTimer.current);
+      flashTimer.current = setTimeout(() => setSavedFlash(false), 2000);
+    }
+  };
 
   const handleMouseMove = (e) => {
     if (!cardRef.current) return;
@@ -69,6 +81,12 @@ export default function ProductCard({ product, rating, isAdded, onRate, onAddToC
           </h3>
           <p className={`text-pink-600 font-semibold ${expanded ? 'text-lg sm:text-xl mb-2' : 'mb-3'}`}>
             {formatPrice(product.price)}
+            {showDiscount && product.onSale && (
+              <>
+                <span className="text-gray-400 text-xs line-through font-normal mr-2">{formatPrice(product.oldPrice)}</span>
+                <span className="mr-2 text-[11px] font-bold text-white bg-rose-600 rounded-full px-2 py-0.5">{product.discountPercent}%-</span>
+              </>
+            )}
           </p>
         </Link>
       </div>
@@ -76,14 +94,22 @@ export default function ProductCard({ product, rating, isAdded, onRate, onAddToC
       <div className="p-4 pt-0 border-t border-gray-100 mt-2 flex flex-col gap-3">
         {/* عرض التقييم الحالي */}
         <div className="flex items-center justify-between text-sm text-gray-600 pt-2">
-          <span>التقييم الحالي:</span>
+          {/* After she clicks the stars, this label confirms it was saved, without moving the card */}
+          <span role="status" className={savedFlash ? 'font-semibold text-emerald-600' : undefined}>
+            {savedFlash ? 'اتحفظ تقييمك ✓' : 'التقييم الحالي:'}
+          </span>
           <span className="font-bold text-amber-500 flex items-center gap-1">
-            {rating || 0} <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
+            {average || '—'} <Star className="w-4 h-4 fill-amber-400 text-amber-400" aria-hidden="true" />
           </span>
         </div>
 
         {/* تفاعلية النجوم لتغيير التقييم */}
-        <div className="flex justify-center gap-1" onClick={(e) => e.stopPropagation()}>
+        <div
+          className="flex justify-center gap-1"
+          role="group"
+          aria-label={myRating ? `تقييمك ${myRating} من 5` : 'قيّمي المنتج'}
+          onClick={(e) => e.stopPropagation()}
+        >
           {[1, 2, 3, 4, 5].map((star) => (
             <button
               key={star}
@@ -92,10 +118,11 @@ export default function ProductCard({ product, rating, isAdded, onRate, onAddToC
               onMouseLeave={() => setHoverRating(0)}
               onClick={(e) => {
                 e.stopPropagation();
-                setNewRating(star);
-                onRate(product.id, star);
+                handleRate(star);
               }}
-              className="focus:outline-none transition-transform hover:scale-125 active:scale-90"
+              aria-label={`تقييم ${star} من 5`}
+              aria-pressed={star === myRating}
+              className="focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded transition-transform hover:scale-125 active:scale-90"
             >
               <Star
                 className={`w-6 h-6 transition-colors duration-200 cursor-pointer ${

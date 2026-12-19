@@ -1,172 +1,123 @@
-import { useState, useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import lcar from '../assets/img/best_seler_img/lcar.webp'
-import creem from '../assets/img/best_seler_img/creem.webp'
-import frute from '../assets/img/best_seler_img/frute.webp'
+import { Check } from 'lucide-react'
+import { useOffers } from '../hooks/useOffers'
+import { useInView } from '../hooks/useInView'
+import { useCart, cartItemFromProduct } from '../context/cartContextValue'
+import { formatPrice } from '../lib/format'
+import { getSafeImageUrl } from '../lib/safeImageUrl'
+import { categoryName } from '../lib/catalog'
 
+const HOME_OFFERS_LIMIT = 3
+
+// Home "offers" section. The products, their old and new prices and the discount all come from
+// the backend (staff set compare_at_price); nothing here is typed by hand or worked out in the browser.
 function OffersSection() {
-  // تحديد موعد انتهاء العرض (في المستقبل سيأتي هذا التاريخ من قاعدة البيانات لكل منتج، مثلاً: product.endDate)
-  // هنا كمثال جعلناه ينتهي بعد 7 أيام من وقت إضافته أو تشغيله
-  const [targetDate] = useState(() => {
-    // يمكنك استبدال هذا التاريخ لاحقاً بالتاريخ القادم من الداتا بيز مباشرة
-    const futureDate = new Date();
-    futureDate.setDate(futureDate.setDate + 7); // عرض لمدة 7 أيام مثلاً
-    return new Date('2026-11-05T23:59:59').getTime(); // مثال لتاريخ ثابت ومحدد لانتهاء العرض
-  });
-
-  const [timeLeft, setTimeLeft] = useState({
-    days: 0,
-    hours: 0,
-    minutes: 0,
-    seconds: 0
-  });
+  const [sectionRef, inView] = useInView()
+  const { items, loading } = useOffers(HOME_OFFERS_LIMIT, inView)
+  const { addItem } = useCart()
+  const [added, setAdded] = useState({})
+  const timers = useRef({})
 
   useEffect(() => {
-    const calculateTimeLeft = () => {
-      const now = new Date().getTime();
-      const difference = targetDate - now;
+    const map = timers.current
+    return () => Object.values(map).forEach(clearTimeout)
+  }, [])
 
-      if (difference > 0) {
-        const days = Math.floor(difference / (1000 * 60 * 60 * 24));
-        const hours = Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-        const minutes = Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60));
-        const seconds = Math.floor((difference % (1000 * 60)) / 1000);
+  const handleAdd = (product) => {
+    addItem(cartItemFromProduct(product))
+    setAdded((prev) => ({ ...prev, [product.id]: true }))
+    clearTimeout(timers.current[product.id])
+    timers.current[product.id] = setTimeout(() => setAdded((prev) => ({ ...prev, [product.id]: false })), 2000)
+  }
 
-        setTimeLeft({ days, hours, minutes, seconds });
-      } else {
-        // إذا انتهى الوقت
-        setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 });
-      }
-    };
-
-    // تشغيل الحساب فوراً عند فتح الصفحة
-    calculateTimeLeft();
-
-    // تحديث العداد كل ثانية بناءً على الوقت الحقيقي للساعة
-    const timer = setInterval(calculateTimeLeft, 1000);
-
-    return () => clearInterval(timer);
-  }, [targetDate]);
-
-  // مصفوفة عروض اليوم المميزة
-  const deals = [
-    {
-      id: 1,
-      category: 'العناية بالبشرة',
-      title: 'مجموعة النضارة الفائقة وسيروم الهيالورونيك',
-      image: lcar,
-      alt: 'عرض سيروم',
-      price: '350 ج.م',
-      oldPrice: '500 ج.م',
-      discount: '30% خصم',
-      soldCount: 'تم شراء 85%'
-    },
-    {
-      id: 2,
-      category: 'المكياج',
-      title: 'باكج أحمر شفاه مات 3 ألوان مميزة',
-      image: creem,
-      alt: 'عرض أحمر شفاه',
-      price: '290 ج.م',
-      oldPrice: '420 ج.م',
-      discount: '31% خصم',
-      soldCount: 'تم شراء 60%'
-    },
-    {
-      id: 3,
-      category: 'العناية بالشعر',
-      title: 'مجموعة الارجان المتكاملة (ماسك + سيروم)',
-      image: frute,
-      alt: 'عرض مجموعة الشعر',
-      price: '480 ج.م',
-      oldPrice: '650 ج.م',
-      discount: '26% خصم',
-      soldCount: 'وشك على الانتهاء🔥'
-    }
-  ];
+  // No offers right now: the section stays out of the page
+  if (!loading && items.length === 0) return <div ref={sectionRef} aria-hidden="true" />
 
   return (
-    <section className="py-12  bg-gradient-to-b from-brand-500 to-brand-light " >
-      <div className="container  mx-auto px-10 bg-white/30 py-10 rounded-2xl shadow-lg">
-        
-        {/* الهيدر: العنوان + العداد التنازلي الحقيقي + زر عرض كل العروض */}
+    // light -> 500 -> light so it joins the sections above and below without a line
+    <section ref={sectionRef} className="py-12 bg-gradient-to-b from-brand-light via-brand-500 to-brand-light" aria-labelledby="offers-title">
+      <div className="container  mx-auto px-4 sm:px-10 bg-white/30 py-10 rounded-2xl shadow-lg">
+
         <div className="max-w-7xl ml-auto flex flex-col md:flex-row justify-between  mb-8 gap-4 pb-6 ">
-          
-          {/* رابط صفحة كل العروض */}
-          <Link 
-            to="/offers" 
+          <Link
+            to="/offers"
             className="inline-flex items-center gap-2 text-pink-600 hover:text-pink-700 active:text-pink-700 font-semibold text-sm transition-colors group order-3 md:order-1"
           >
-            <span className="group-hover:-translate-x-1 group-active:-translate-x-1 transition-transform ">←</span>
-            <span>عرض كل العروض</span>
+            <span className="group-hover:-translate-x-1 group-active:-translate-x-1 transition-transform " aria-hidden="true">←</span>
+            <span>عرض كل الخصومات والعروض</span>
           </Link>
 
-
-
-          {/* عنوان السيكشن */}
           <div className="order-1 md:order-3 text-right">
-            <div className="flex items-center gap-2">
-              <h2 className="text-2xl md:text-3xl font-bold text-gray-800 " style={{ marginBottom: '0.5rem', marginLeft:"auto" }}>
-               ⚡ عروض وتخفيضات حصريّة
-              </h2>
-            </div>
+            <h2 id="offers-title" className="text-2xl md:text-3xl font-bold text-gray-800 " style={{ marginBottom: '0.5rem', marginLeft:"auto" }}>
+              ⚡ عروض وتخفيضات حصريّة
+            </h2>
             <p className="text-gray-500 text-sm">أقوى العروض لفترة محدودة جداً لا تفوتها</p>
           </div>
-
         </div>
 
-        {/* شبكة كروت العروض */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {deals.map((item) => (
-            <div 
-              key={item.id}
-              className="bg-white/40 rounded-2xl border border-pink-100 hover:border-pink-300 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden group"
-            >
-              {/* الصورة وشارة الخصم */}
-              <div className="relative bg-gray-50 h-56 overflow-hidden flex items-center justify-center">
-                <span className="absolute top-3 right-3 bg-rose-600 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-md z-10 animate-pulse">
-                  {item.discount}
-                </span>
-                <img loading="lazy" decoding="async" 
-                  src={item.image} 
-                  alt={item.alt}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                />
-              </div>
+          {loading
+            ? Array.from({ length: HOME_OFFERS_LIMIT }, (_, i) => (
+                <div key={i} className="h-96 rounded-2xl bg-white/70 animate-pulse" aria-hidden="true" />
+              ))
+            : items.map((product) => {
+                const isAdded = Boolean(added[product.id])
+                const href = `/product/${encodeURIComponent(String(product.id))}`
+                return (
+                  <div
+                    key={product.id}
+                    className="bg-white/90 rounded-2xl border border-pink-100 hover:border-pink-300 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden group"
+                  >
+                    <Link to={href} className="relative bg-white h-56 overflow-hidden flex items-center justify-center">
+                      <span className="absolute top-3 right-3 bg-rose-600 text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-md z-10 animate-pulse">
+                        {product.discountPercent}% خصم
+                      </span>
+                      <img loading="lazy" decoding="async"
+                        src={getSafeImageUrl(product.thumbnail, '')}
+                        alt={product.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                    </Link>
 
-              {/* التفاصيل السريعة */}
-              <div className="p-5 flex flex-col flex-grow">
-                <span className="text-xs text-pink-600 font-medium mb-1">{item.category}</span>
-                <h3 className="font-bold text-gray-800 text-base line-clamp-1 group-hover:text-pink-600 transition-colors">
-                  {item.title}
-                </h3>
+                    <div className="p-5 flex flex-col flex-grow">
+                      {product.categorySlug && (
+                        <span className="text-xs text-pink-600 font-medium mb-1">{categoryName(product.categorySlug)}</span>
+                      )}
+                      <Link to={href}>
+                        <h3 className="font-bold text-gray-800 text-base line-clamp-1 group-hover:text-pink-600 transition-colors">
+                          {product.title}
+                        </h3>
+                      </Link>
 
-                {/* مؤشر الكمية المطلوبة / الشراء */}
-                <div className="mt-3 mb-2">
-                  <div className="flex justify-between text-xs text-gray-500 mb-1">
-                    <span>حالة العرض:</span>
-                    <span className="text-pink-600 font-bold">{item.soldCount}</span>
+                      <div className="mt-auto pt-4 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <span className="text-pink-600 font-bold text-lg">{formatPrice(product.price)}</span>
+                          <span className="text-gray-400 text-xs line-through mr-2">{formatPrice(product.oldPrice)}</span>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => handleAdd(product)}
+                          className={`${isAdded ? 'bg-emerald-600' : 'bg-pink-600 hover:bg-pink-700 active:bg-pink-700'} text-white px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-colors duration-300 flex items-center gap-1.5 cursor-pointer`}
+                        >
+                          {isAdded ? (
+                            <>
+                              <Check className="w-4 h-4" aria-hidden="true" />
+                              <span>اتضاف</span>
+                            </>
+                          ) : (
+                            <>
+                              <span>احصل على العرض</span>
+                              <span aria-hidden="true">🛒</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </div>
                   </div>
-                  <div className="w-full bg-gray-100 rounded-full h-1.5">
-                    <div className="bg-pink-600 h-1.5 rounded-full w-3/4"></div>
-                  </div>
-                </div>
-
-                {/* السعر والزر */}
-                <div className="mt-auto pt-4 border-t border-gray-100 flex items-center justify-between">
-                  <div>
-                    <span className="text-pink-600 font-bold text-lg">{item.price}</span>
-                    <span className="text-gray-400 text-xs line-through mr-2">{item.oldPrice}</span>
-                  </div>
-
-                  <button className="bg-pink-600 hover:bg-pink-700 active:bg-pink-700 text-white px-4 py-2 rounded-xl text-sm font-semibold transition-colors duration-300 flex items-center gap-1.5  cursor-pointer">
-                    <span>احصل على العرض</span>
-                    <span>🛒</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          ))}
+                )
+              })}
         </div>
 
       </div>

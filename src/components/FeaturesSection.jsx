@@ -2,10 +2,10 @@ import { Truck, CreditCard, ShieldCheck, Headphones } from 'lucide-react';
 
 // Trust points: shown right under the hero so the customer sees them first
 const features = [
-  { id: 1, Icon: Truck, title: 'شحن سريع', text: 'من يوم إلى ٣ أيام عمل' },
-  { id: 2, Icon: CreditCard, title: 'الدفع عند الاستلام', text: 'وطرق دفع مختلفة' },
-  { id: 3, Icon: ShieldCheck, title: 'منتجات أصلية 100%', text: 'بإشراف أطباء مختصين' },
-  { id: 4, Icon: Headphones, title: 'خدمة عملاء 24/7', text: 'تواصل معنا في أي وقت' },
+  { id: 1, Icon: Truck, title: 'توصيل لكل المحافظات', text: 'من يوم إلى ٤ أيام عمل' },
+  { id: 2, Icon: CreditCard, title: 'الدفع عند الاستلام', text: 'أو فودافون كاش' },
+  { id: 3, Icon: ShieldCheck, title: 'منتجات أصلية 100%', text: 'من الشركات والوكلاء المعتمدين' },
+  { id: 4, Icon: Headphones, title: 'خدمة عملاء على واتساب', text: 'نساعدكِ قبل الطلب وبعده' },
 ];
 
 export default function FeaturesSection() {

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import {
   ChevronRight,
@@ -14,77 +14,98 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { getSafeImageUrl } from '../../lib/safeImageUrl';
-import { getProduct } from '../../services/products';
+import { getProduct, peekProduct } from '../../services/products';
 import { isCancelled } from '../../lib/api';
+import { ProductsContext } from '../../context/productsContextValue';
 import Seo from '../Seo';
 import WishlistButton from '../WishlistButton';
 import { formatPrice } from '../../lib/format';
 import { useCart, cartItemFromProduct } from '../../context/cartContextValue';
+import { track, toAnalyticsItem } from '../../lib/analytics';
 
 
-const ProductDetails = () => {
+const imagesOf = (data) => {
+  const safeImages = (Array.isArray(data?.images) ? data.images : [])
+    .map((img) => getSafeImageUrl(img, ''))
+    .filter(Boolean);
+  const safeThumb = getSafeImageUrl(data?.thumbnail, '');
+  return safeImages.length ? safeImages : [safeThumb].filter(Boolean);
+};
+
+// A new product id mounts a fresh page (key={id}), so nothing from the previous product is
+// carried over and nothing has to be reset by hand.
+const ProductDetailsPage = () => {
   const { id } = useParams();
+  const cleanId = String(id || '').trim().slice(0, 64);
+  return <ProductDetails key={cleanId} id={cleanId} />;
+};
 
-  const [product, setProduct] = useState(null);
-  const [selectedImage, setSelectedImage] = useState('');
+const ProductDetails = ({ id: cleanId }) => {
+  // Products already loaded by the list. Read through a ref so a list update doesn't refetch the page.
+  const { products: listProducts } = useContext(ProductsContext);
+  const listRef = useRef(listProducts);
+  useEffect(() => {
+    listRef.current = listProducts;
+  }, [listProducts]);
+
+  // Show what we already have at once, before any request: the saved full copy (this visit),
+  // or the card data from the list. The page never goes blank when the product is known.
+  const [initial] = useState(() => {
+    if (!cleanId) return { product: null, fresh: true };
+    const cached = peekProduct(cleanId);
+    const fromList = (Array.isArray(listProducts) ? listProducts : []).find((p) => String(p?.id) === cleanId);
+    return { product: cached?.product || fromList || null, fresh: Boolean(cached?.fresh) };
+  });
+
+  const [product, setProduct] = useState(initial.product);
+  const [selectedImage, setSelectedImage] = useState(() => imagesOf(initial.product)[0] || '');
   const [quantity, setQuantity] = useState(1);
   const [justAdded, setJustAdded] = useState(false);
   const addedTimer = useRef(0);
   const { addItem } = useCart();
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(Boolean(cleanId) && !initial.product);
+  const [error, setError] = useState(cleanId ? '' : 'معرف المنتج غير صالح.');
+  const [detailsFailed, setDetailsFailed] = useState(false);
 
   useEffect(() => {
+    // No id, or a full copy younger than 5 minutes: nothing to ask the server
+    if (!cleanId || initial.fresh) return undefined;
     const controller = new AbortController();
-    const cleanId = String(id || '').trim().slice(0, 64);
+    const shown = Boolean(initial.product);
 
-    setLoading(true);
-    setError('');
-    setQuantity(1);
-
-    if (!cleanId) {
-      setProduct(null);
-      setSelectedImage('');
-      setError('معرف المنتج غير صالح.');
-      setLoading(false);
-      return () => controller.abort();
-    }
-
-    const fetchProduct = async () => {
-      try {
-        const data = await getProduct(cleanId, { signal: controller.signal });
-
-        if (!controller.signal.aborted) {
-          const rawImages = Array.isArray(data?.images) ? data.images : [];
-          const safeImages = rawImages
-            .map((img) => getSafeImageUrl(img, ''))
-            .filter(Boolean);
-          const safeThumb = getSafeImageUrl(data?.thumbnail, '');
-          const list = safeImages.length ? safeImages : [safeThumb].filter(Boolean);
-
-          setProduct(data && typeof data === 'object' ? data : null);
-          setSelectedImage(list[0] || '');
-          setLoading(false);
-        }
-      } catch (err) {
-        if (isCancelled(err)) {
+    // Load the full details (description, gallery, real price and stock) in the background
+    getProduct(cleanId, { signal: controller.signal })
+      .then((data) => {
+        if (controller.signal.aborted) return;
+        const list = imagesOf(data);
+        setProduct(data && typeof data === 'object' ? data : null);
+        // keep the picture the visitor chose, if it is still in the gallery
+        setSelectedImage((prev) => (prev && list.includes(prev) ? prev : list[0] || ''));
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (isCancelled(err) || controller.signal.aborted) return;
+        if (shown) {
+          // keep the card data on screen, but never pretend the missing parts are known
+          setDetailsFailed(true);
           return;
         }
-        if (!controller.signal.aborted) {
-          setProduct(null);
-          setSelectedImage('');
-          setError('تعذر تحميل بيانات المنتج حالياً.');
-          setLoading(false);
-        }
-      }
-    };
+        setProduct(null);
+        setSelectedImage('');
+        setError('تعذر تحميل بيانات المنتج حالياً.');
+        setLoading(false);
+      });
 
-    fetchProduct();
+    return () => controller.abort();
+  }, [cleanId, initial]);
 
-    return () => {
-      controller.abort();
-    };
-  }, [id]);
+  // One product view per product, once its full details are in (not the quick card copy)
+  const viewedRef = useRef(null);
+  useEffect(() => {
+    if (!product || product.isPartial || viewedRef.current === product.id) return;
+    viewedRef.current = product.id;
+    track('view_item', { items: [toAnalyticsItem(product, 1)] });
+  }, [product]);
 
   const handleAddToCart = () => {
     if (!product) return;
@@ -98,13 +119,13 @@ const ProductDetails = () => {
   if (loading) {
     return (
       <div
-        className="bg-gradient-to-b from-brand-500 to-brand-light min-h-screen py-8 animate-pulse"
+        className="bg-gradient-to-b from-brand-light to-brand-500 min-h-screen py-8 animate-pulse"
         dir="rtl"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="h-4 w-48 bg-white/50 rounded mb-6" />
 
-          <div className="bg-white/70 rounded-2xl border border-gray-200 shadow-sm p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+          <div className="bg-white/90 rounded-2xl border border-gray-200 shadow-sm p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
             <div className="lg:col-span-6 flex flex-col gap-4">
               <div className="aspect-square w-full bg-gray-200/80 rounded-2xl" />
               <div className="flex items-center gap-3">
@@ -170,6 +191,9 @@ const ProductDetails = () => {
   const safePrice = Math.max(0, Number(product.price) || 0);
   const safeDiscount = Math.max(0, Math.min(99, Number(product.discountPercentage) || 0));
   const safeStock = Math.max(0, Math.floor(Number(product.stock) || 0));
+  // Card data only (from the list) until the full details arrive: stock, description and gallery wait for the server
+  const partial = Boolean(product.isPartial);
+  const canBuy = !partial && safeStock > 0;
 
   const oldPrice =
     safeDiscount > 0 ? safePrice / (1 - safeDiscount / 100) : null;
@@ -206,14 +230,14 @@ const ProductDetails = () => {
   });
 
   return (
-    <div className="min-h-screen py-8">
+    <div className="bg-gradient-to-b from-brand-light to-brand-500 min-h-screen py-8">
       <Seo
         title={safeTitle}
         description={String(product.description || '').slice(0, 155)}
         path={`/product/${encodeURIComponent(String(product.id ?? ''))}`}
         image={images[0]}
       />
-      <script type="application/ld+json">{productJsonLd}</script>
+      {!partial && <script type="application/ld+json">{productJsonLd}</script>}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center gap-2 text-xs text-gray-500 pb-3">
           <Link to="/" className="hover:text-pink-600">
@@ -227,7 +251,7 @@ const ProductDetails = () => {
           <span className="text-gray-900 font-bold truncate">{safeTitle}</span>
         </div>
 
-        <div className="bg-white/70 rounded-2xl border border-gray-200 shadow-sm p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div className="bg-white/90 rounded-2xl border border-gray-200 shadow-sm p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8">
           <div className="lg:col-span-6 flex flex-col gap-4">
             <div className="relative aspect-square w-full bg-gray-50 rounded-2xl overflow-hidden border border-gray-100">
               {activeImage && (
@@ -261,6 +285,14 @@ const ProductDetails = () => {
               )}
             </div>
 
+            {partial && !detailsFailed && (
+              <div className="flex items-center gap-3 animate-pulse" aria-hidden="true">
+                {[1, 2, 3, 4].map((item) => (
+                  <div key={item} className="w-20 h-20 rounded-xl bg-gray-200/80" />
+                ))}
+              </div>
+            )}
+
             {images.length > 1 && (
               <div className="flex items-center gap-3 overflow-x-auto pb-1">
                 {images.map((img, idx) => (
@@ -291,13 +323,21 @@ const ProductDetails = () => {
                 <span className="text-xs font-extrabold uppercase tracking-wider text-pink-600 bg-pink-50 px-3 py-2 rounded-full animate-pulse">
                   {String(product.brand || product.category || 'منتج')}
                 </span>
-                <span
-                  className={`text-xs font-bold ${
-                    safeStock > 0 ? 'text-emerald-600' : 'text-red-500'
-                  }`}
-                >
-                  {safeStock > 0 ? `متوفر (${safeStock} قطعة)` : 'غير متوفر حالياً'}
-                </span>
+                {partial ? (
+                  detailsFailed ? (
+                    <span className="text-xs font-bold text-gray-500">تعذر التحقق من التوفر</span>
+                  ) : (
+                    <span className="h-4 w-24 rounded bg-gray-200/80 animate-pulse" aria-label="جاري التحقق من التوفر" />
+                  )
+                ) : (
+                  <span
+                    className={`text-xs font-bold ${
+                      safeStock > 0 ? 'text-emerald-600' : 'text-red-500'
+                    }`}
+                  >
+                    {safeStock > 0 ? `متوفر (${safeStock} قطعة)` : 'غير متوفر حالياً'}
+                  </span>
+                )}
               </div>
 
               <h1 className="text-2xl sm:text-3xl font-black text-gray-900 pb-3">
@@ -309,7 +349,9 @@ const ProductDetails = () => {
                   <Star className="w-4 h-4 fill-amber-400" />
                   <span>{Math.max(0, Math.min(5, Number(product.rating) || 0)).toFixed(1)}</span>
                 </div>
-                <span>({Array.isArray(product.reviews) ? product.reviews.length : 0} تقييم)</span>
+                {(!partial || Array.isArray(product.reviews)) && (
+                  <span>({Array.isArray(product.reviews) ? product.reviews.length : 0} تقييم)</span>
+                )}
               </div>
 
               <div className="flex items-baseline gap-3 border-b border-gray-100 pb-3">
@@ -328,15 +370,29 @@ const ProductDetails = () => {
                 )}
               </div>
 
-              <p className="text-sm text-gray-600 leading-relaxed pt-3">
-                {String(product.description || '')}
-              </p>
+              {partial ? (
+                detailsFailed ? (
+                  <p className="text-sm text-gray-500 leading-relaxed pt-3">
+                    تعذر تحميل باقي تفاصيل المنتج. حدّثي الصفحة للمحاولة مرة أخرى.
+                  </p>
+                ) : (
+                  <div className="space-y-2 pt-3 animate-pulse" aria-label="جاري تحميل التفاصيل">
+                    <div className="h-4 w-full bg-gray-200/80 rounded" />
+                    <div className="h-4 w-11/12 bg-gray-200/80 rounded" />
+                    <div className="h-4 w-2/3 bg-gray-200/80 rounded" />
+                  </div>
+                )
+              ) : (
+                <p className="text-sm text-gray-600 leading-relaxed pt-3">
+                  {String(product.description || '')}
+                </p>
+              )}
 
               <div className="flex flex-wrap items-center gap-4 pt-40">
                 <div className="flex items-center border border-gray-200 rounded-xl bg-gray-50 overflow-hidden">
                   <button
                     type="button"
-                    disabled={safeStock <= 0}
+                    disabled={!canBuy}
                     onClick={() => setQuantity((q) => Math.max(1, q - 1))}
                     className="w-10 h-11 flex items-center justify-center text-gray-700 hover:bg-gray-200 transition cursor-pointer disabled:opacity-50"
                   >
@@ -347,7 +403,7 @@ const ProductDetails = () => {
                   </span>
                   <button
                     type="button"
-                    disabled={safeStock <= 0}
+                    disabled={!canBuy}
                     onClick={() =>
                       setQuantity((q) =>
                         safeStock > 0 ? Math.min(safeStock, q + 1) : Math.min(99, q + 1)
@@ -361,7 +417,7 @@ const ProductDetails = () => {
 
                 <button
                   type="button"
-                  disabled={safeStock <= 0}
+                  disabled={!canBuy}
                   onClick={handleAddToCart}
                   className={`flex-1 min-w-[200px] disabled:bg-gray-300 text-white font-bold py-3.5 px-6 rounded-xl transition-colors duration-300 flex items-center justify-center gap-2 shadow-sm cursor-pointer ${
                     justAdded ? 'bg-green-600 hover:bg-green-700' : 'bg-pink-600 hover:bg-pink-700'
@@ -406,4 +462,4 @@ const ProductDetails = () => {
   );
 };
 
-export default ProductDetails;
+export default ProductDetailsPage;

@@ -24,6 +24,45 @@
     <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
+    <!-- The loading screen logo is the first thing to download -->
+    <link rel="preload" as="image" href="/apple-touch-icon.png" fetchpriority="high" />
+
+    <!-- Loading screen: plain HTML + CSS, so it shows at once on a slow connection,
+         before any JavaScript arrives. src/main.jsx fades it out when the app is on screen. -->
+    <style>
+      #splash {
+        position: fixed; inset: 0; z-index: 9999;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+        background: linear-gradient(to bottom, #cfecf3, #659287);
+        transition: opacity .35s ease, visibility .35s ease;
+      }
+      #splash.splash-hide { opacity: 0; visibility: hidden; }
+      #splash .splash-logo {
+        position: relative; width: 112px; height: 112px; border-radius: 28px; background: #fff;
+        display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 18px 40px -18px rgba(30, 60, 50, .55);
+        animation: splash-pulse 1.4s ease-in-out infinite;
+      }
+      #splash .splash-logo::after {
+        content: ""; position: absolute; inset: -10px; border-radius: 34px;
+        border: 2px solid rgba(216, 34, 116, .45);
+        animation: splash-ring 1.4s ease-out infinite;
+      }
+      #splash img { width: 84px; height: 84px; object-fit: contain; }
+      #splash .splash-dots { display: flex; gap: 6px; }
+      #splash .splash-dots span {
+        width: 7px; height: 7px; border-radius: 50%; background: #d82274;
+        animation: splash-dot 1.2s ease-in-out infinite;
+      }
+      #splash .splash-dots span:nth-child(2) { animation-delay: .15s; }
+      #splash .splash-dots span:nth-child(3) { animation-delay: .3s; }
+      @keyframes splash-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+      @keyframes splash-ring { 0% { transform: scale(.92); opacity: .9; } 100% { transform: scale(1.25); opacity: 0; } }
+      @keyframes splash-dot { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-4px); } }
+      @media (prefers-reduced-motion: reduce) {
+        #splash .splash-logo, #splash .splash-logo::after, #splash .splash-dots span { animation: none; }
+      }
+    </style>
 
     <!-- Start connecting to the product API early (saves a round trip on the first request) -->
     <link rel="preconnect" href="https://dummyjson.com" crossorigin />
@@ -46,7 +85,15 @@
     </script>
   </head>
   <body>
-    <noscript>من فضلك فعّل JavaScript لاستخدام المتجر.</noscript>
+    <div id="splash" role="status" aria-live="polite">
+      <div class="splash-logo"><img src="/apple-touch-icon.png" alt="" width="84" height="84" /></div>
+      <div class="splash-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+      <span style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">جاري تحميل مكه ستور</span>
+    </div>
+    <noscript>
+      <style>#splash { display: none; }</style>
+      من فضلك فعّل JavaScript لاستخدام المتجر.
+    </noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
